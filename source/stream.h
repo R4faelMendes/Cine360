@@ -64,26 +64,87 @@ static void load_net(plm_buffer_t *b,void *u){
  }
 }
 static int run_movie(plm_t *m);
-static int stream(FILE *fp){
- char url[420];ip_addr_t ip;unsigned port;
- int ok=fgets(url,sizeof url,fp)&&parse_url(url,&ip,&port);fclose(fp);
- if(!ok)return 3;
- console_clrscr();printf("CINE360  /  Ethernet - DHCP\n");
- if(!ready)ready=network_init()==NETWORK_INIT_SUCCESS?1:-1;
+static int open_http(char *url){
+ ip_addr_t ip;unsigned port;
+ if(!strncmp(url,"https://",8))return 9;
+ if(!parse_url(url,&ip,&port))return 3;
+ if(!ready){console_clrscr();printf("Ethernet / DHCP\n");ready=network_init()==NETWORK_INIT_SUCCESS?1:-1;}
  if(ready<0)return 4;
- printf("HTTP  /  Conectando...  B para cancelar\n");
  conn=tcp_new();if(!conn)return 5;
  headlen=used=first=headers=finished=failed=0;online=1;activity=mftb();
  tcp_err(conn,lost);tcp_recv(conn,receive_data);
  if(tcp_connect(conn,&ip,port,connected)!=ERR_OK)failed=5;
  while(!failed&&!finished&&used<65536){pump();if(tb_diff_msec(mftb(),activity)>15000)failed=5;}
- int result=6;
- if(!failed&&headers&&used>=4&&!memcmp(queue,"\x00\x00\x01\xba",4)){
- plm_buffer_t *b=plm_buffer_create_with_capacity(131072);
- plm_buffer_set_load_callback(b,load_net,NULL);
- result=run_movie(plm_create_with_buffer(b,1));
- }
- if(conn){tcp_err(conn,NULL);tcp_recv(conn,NULL);tcp_abort(conn);conn=NULL;}
- online=0;return failed==7?0:failed?failed:result;
+ return failed?failed:!headers?6:0;
 }
-
+static void stop_http(void){
+ if(conn){tcp_err(conn,NULL);tcp_recv(conn,NULL);tcp_abort(conn);conn=NULL;}
+ online=0;
+}
+static int collect(unsigned char *data,unsigned cap,unsigned *len){
+ *len=0;
+ while(!failed&&(!finished||used)){
+ pump();
+ if(used>cap-*len)return 10;
+ while(used){unsigned k=sizeof queue-first;if(k>used)k=used;
+ memcpy(data+*len,queue+first,k);*len+=k;first=(first+k)%sizeof queue;used-=k;}
+ }
+ return failed;
+}
+static int present(unsigned char *pic,unsigned w,unsigned h,unsigned delay){
+ static uint64_t last;
+ if(delay<10000||delay>200000)delay=40000;
+ do{usb_do_poll();struct controller_data_s pad={0};
+ if(get_controller_data(&pad,0)&&pad.b)return 1;
+ }while(tb_diff_usec(mftb(),last)<delay);
+ last=mftb();
+ plm_frame_t v={0};v.width=w;v.height=h;
+ v.y.width=w;v.y.height=h;v.y.data=pic;
+ v.cb.width=v.cr.width=w/2;v.cb.height=v.cr.height=h/2;
+ v.cb.data=pic+w*h;v.cr.data=v.cb.data+w*h/4;
+ video(NULL,&v,NULL);return 0;
+}
+static int playlist(char *base,char *list,int net){
+ if(strncmp(list,"#EXTM3U",7)||!strstr(list,"#EXT-X-ENDLIST")||strstr(list,"#EXT-X-KEY")||
+ strstr(list,"#EXT-X-STREAM-INF")||strstr(list,"#EXT-X-MAP")||strstr(list,"#EXT-X-BYTERANGE"))return 10;
+ char *slash=strrchr(base,'/');if(!slash)return 10;
+ unsigned prefix=slash-base+1;
+ unsigned cap=8*1024*1024;unsigned char *data=malloc(cap+64);if(!data)return 10;
+ int r=0,n=0;
+ while(*list&&!r){
+ char *part=list;list+=strcspn(list,"\r\n");
+ if(*list)*list++=0;
+ if(!*part||*part=='#')continue;
+ if(strpbrk(part,"\\:/?#")||strstr(part,"..")||prefix+strlen(part)>398){r=10;break;}
+ char loc[420];memcpy(loc,base,prefix);strcpy(loc+prefix,part);unsigned len=0;
+ if(net){r=open_http(loc);if(!r)r=collect(data,cap,&len);stop_http();}
+ else{FILE *f=fopen(loc,"rb");if(!f){r=1;break;}len=fread(data,1,cap+1,f);fclose(f);if(len>cap)r=10;}
+ if(!r){memset(data+len,0,32);r=ts_video(data,len);n++;}
+ }
+ free(data);return r?r:n?0:10;
+}
+static int stream(FILE *fp){
+ char url[420];int ok=fgets(url,sizeof url,fp)!=NULL;fclose(fp);if(!ok)return 3;
+ int r=open_http(url);
+ if(r){stop_http();return r;}
+ if(used>=4&&!memcmp(queue,"\x00\x00\x01\xba",4)){
+ plm_buffer_t *b=plm_buffer_create_with_capacity(131072);
+ plm_buffer_set_load_callback(b,load_net,NULL);r=run_movie(plm_create_with_buffer(b,1));
+ if(failed)r=failed;stop_http();return r;
+ }
+ int hls=used>=7&&!memcmp(queue,"#EXTM3U",7);
+ if(!hls&&(used<8||memcmp(queue+4,"ftyp",4))){stop_http();return 6;}
+ unsigned cap=hls?65536:32*1024*1024,len=0;
+ unsigned char *data=malloc(cap+1);r=data?collect(data,cap,&len):10;stop_http();
+ if(!r){data[len]=0;Media src={NULL,data,len};r=hls?playlist(url,(char*)data,1):mp4_video(&src);}
+ free(data);return r;
+}
+static int local_av(FILE *f,char *path,int list){
+ int r=8;
+ if(list){
+ char *data=malloc(65537);if(data){size_t n=fread(data,1,65536,f);data[n]=0;r=playlist(path,data,0);free(data);}
+ }else if(!fseek(f,0,SEEK_END)){
+ long n=ftell(f);if(n>0){Media src={f,NULL,(size_t)n};r=mp4_video(&src);}
+ }
+ fclose(f);return r;
+}
