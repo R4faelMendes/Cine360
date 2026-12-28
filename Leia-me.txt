@@ -1,3 +1,17 @@
+Cine360 0.2 • XeLL Reloaded • teste de streaming HTTP por Ethernet
+
+Este ELF não transmite o MegaFlix. O catálogo é uma cópia offline. Nenhum link de vídeo foi incluído. O botão BACK requer um endereço de mídia autorizado e compatível, hospedado em um servidor já disponível. Nenhum PC precisa ficar ligado se o servidor for independente.
+
+Extraia o ZIP na raiz do pendrive FAT32 preservando o ELF antigo em outro lugar. Ligue o cabo de rede ao roteador com DHCP antes de iniciar o XeLL. START reproduz apenas Teste.mpg do USB.
+
+Teste HTTP
+Crie CINE360/STREAM.TXT como texto simples sem BOM, com um URL na primeira linha. Exemplo de formato (endereço fictício)
+http://192.0.2.1:8080/video.mpg
+
+Na tela inicial pressione BACK. Nos detalhes de um título, BACK usa o nome de Arquivos.txt com a extensão .TXT no lugar de .mpg, por exemplo CINE360/66630267.TXT. A continua abrindo o .mpg local. B interrompe a reprodução. Se o DHCP falhar, confira o cabo e reinicie o console.
+
+Somente HTTP por IPv4 numérico com resposta 200 sem redirecionamento, compactação ou transferência em blocos HTTP chunked. Não há DNS, HTTPS, páginas web, login, MP4, HLS nem DRM. Use somente mídia de fonte confiável em rede confiável, sem senhas ou tokens. O tráfego HTTP não é criptografado. O vídeo precisa ser MPEG-PS com MPEG-1 e áudio MP2 estéreo a 48 kHz. Recomenda-se 320x240. Testado no PC com resposta HTTP gravada e fragmentada. Rede, áudio e vídeo no Xbox ainda não verificados.
+
 Cine360 • teste para Xbox 360 com XeLL Reloaded
 
 Extraia o pacote na raiz de um pendrive FAT32. Preserve qualquer xenon.elf anterior.
@@ -25,3 +39,4 @@ https://github.com/Free60Project/xenon-examples
 https://github.com/Free60Project/libxenon
 https://github.com/phoboslab/pl_mpeg
 O cabeçalho pl_mpeg.h inclui a licença MIT. A fonte da prévia font_8x16.h mantém o aviso GPL original.
+
