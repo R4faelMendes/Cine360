@@ -17,7 +17,7 @@ include $(DEVKITXENON)/rules
 #---------------------------------------------------------------------------------
 TARGET		:=	$(notdir $(CURDIR))
 BUILD		:=	build
-SOURCES		:=	source
+SOURCES := source avc
 DATA		:=	data  
 INCLUDES	:=
 
@@ -25,7 +25,7 @@ INCLUDES	:=
 # options for code generation
 #---------------------------------------------------------------------------------
 
-CFLAGS	= -std=gnu11 -g -O2 -Wall $(MACHDEP) $(INCLUDE)
+CFLAGS	= -std=gnu11 -DNDEBUG -g -O2 -Wall $(MACHDEP) $(INCLUDE)
 CXXFLAGS	=	$(CFLAGS)
 
 LDFLAGS	=	-g $(MACHDEP) -Wl,--gc-sections -Wl,-Map,$(notdir $@).map
@@ -125,4 +125,5 @@ run: $(BUILD) $(OUTPUT).elf32
 	cp $(OUTPUT).elf32 /tftpboot/xenon
 	$(PREFIX)strip /tftpboot/xenon
 #	/home/dev360/run
+
 
