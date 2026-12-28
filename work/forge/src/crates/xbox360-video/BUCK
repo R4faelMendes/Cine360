@@ -1,0 +1,23 @@
+rust_library(
+    name = "xbox360-video",
+    srcs = glob(["src/**/*.rs"]),
+    crate = "xbox360_video",
+    crate_root = "src/lib.rs",
+    edition = "2024",
+    visibility = ["PUBLIC"],
+    # The physical memory allocator exists only for the console.
+    deps = ["//src/crates/xbox360-sys:xbox360-sys"] + select({
+        "//platforms:target[xbox]": ["//src/crates/xbox360-system:xbox360-system"],
+        "DEFAULT": [],
+    }),
+)
+
+# Host tests of the tiling.
+rust_test(
+    name = "xbox360-video-test",
+    srcs = glob(["src/**/*.rs"]),
+    crate = "xbox360_video",
+    crate_root = "src/lib.rs",
+    edition = "2024",
+    deps = ["//src/crates/xbox360-sys:xbox360-sys"],
+)

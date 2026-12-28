@@ -1,0 +1,12 @@
+[package]
+name="cinevideo"
+version="0.1.0"
+edition="2024"
+[lib]
+crate-type=["staticlib"]
+[dependencies]
+xbox360-video={path="../forge/src/crates/xbox360-video"}
+[profile.release]
+panic="abort"
+lto=true
+codegen-units=1
