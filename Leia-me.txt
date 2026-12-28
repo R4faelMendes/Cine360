@@ -1,0 +1,27 @@
+Cine360 • teste para Xbox 360 com XeLL Reloaded
+
+Extraia o pacote na raiz de um pendrive FAT32. Preserve qualquer xenon.elf anterior.
+A estrutura esperada é
+  xenon.elf
+  CINE360/Teste.mpg
+O arquivo Arquivos.txt é apenas uma referência. Não são necessários PC ligado, rede ou instalação na NAND.
+Com o console desligado, conecte o pendrive e inicie o XeLL pelo método configurado no seu RGH (geralmente Eject). O Aurora não abre este arquivo como XEX. Teste experimental, sem validação no hardware.
+
+Teste rápido
+1. Aguarde a tela CINE360. Pressione START para abrir o vídeo de seis segundos com um tom de áudio. Comece com o volume baixo.
+2. B interrompe o vídeo. Se o teste não abrir, confira o nome da pasta e tente com apenas um pendrive conectado.
+3. LB/RB alternam filmes e séries. Esquerda/direita percorrem os títulos. A abre detalhes e B volta. X marca favoritos até sair. Y sai para o sistema.
+4. Em séries, cima/baixo mudam a temporada e esquerda/direita escolhem o episódio. A nos detalhes procura o vídeo indicado na pasta CINE360.
+
+Catálogo
+Seleção offline obtida das seções de lançamentos e recentes do MegaFlix para desktop 1.2.2. Contém 24 filmes e 22 séries com 330 episódios listados. Os dados refletem a classificação do serviço na coleta. A presença na lista não indica disponibilidade de vídeo. As ilustrações são genéricas. Não há atualização automática, login, acesso ao player web ou transmissão do MegaFlix.
+
+Vídeos locais
+Use seus próprios arquivos MPEG-PS com vídeo MPEG-1 até 720x576 e áudio MP2 estéreo 48 kHz. Recomenda-se 320x240 ou 352x240 para os primeiros testes. MP4, MKV, H.264 e HLS não são suportados. Renomear a extensão não converte o formato. Arquivos menores que 2 GiB são recomendados. Veja Arquivos.txt para os nomes de cada título. O único vídeo incluído é o padrão de teste gerado para este projeto.
+
+Fontes
+Interface em C e dados em source. O Makefile parte de Free60Project/xenon-examples/template para o ambiente LibXenon com libfat. Execute make com DEVKITXENON configurado. A compilação de teste no Windows usou Zig/Clang, LLD e as bibliotecas da imagem free60/libxenon. O Makefile padrão não foi testado aqui.
+https://github.com/Free60Project/xenon-examples
+https://github.com/Free60Project/libxenon
+https://github.com/phoboslab/pl_mpeg
+O cabeçalho pl_mpeg.h inclui a licença MIT. A fonte da prévia font_8x16.h mantém o aviso GPL original.
