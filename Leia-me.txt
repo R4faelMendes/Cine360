@@ -1,42 +1,29 @@
-Cine360 0.2 • XeLL Reloaded • teste de streaming HTTP por Ethernet
+Cine360 0.3 | Xbox 360 com XeLL Reloaded | Versão experimental
 
-Este ELF não transmite o MegaFlix. O catálogo é uma cópia offline. Nenhum link de vídeo foi incluído. O botão BACK requer um endereço de mídia autorizado e compatível, hospedado em um servidor já disponível. Nenhum PC precisa ficar ligado se o servidor for independente.
+Este aplicativo funciona de forma independente do PC. O catálogo é uma seleção offline de 24 filmes e 22 séries, sem os vídeos. Não há ligação com o player do MegaFlix. A interface está em português brasileiro. Não há tradução ou dublagem dos vídeos.
 
-Extraia o ZIP na raiz do pendrive FAT32 preservando o ELF antigo em outro lugar. Ligue o cabo de rede ao roteador com DHCP antes de iniciar o XeLL. START reproduz apenas Teste.mpg do USB.
+Como testar
+Preserve o xenon.elf anterior em outro lugar e extraia o ZIP na raiz de um pendrive FAT32. Mantenha a pasta CINE360 junto do ELF. Inicie o XeLL conforme a configuração do seu RGH, geralmente com Eject.
+Na tela inicial, pressione e solte um botão de cada vez.
+START abre Teste.mpg com imagem e um tom de áudio. Comece com o volume baixo.
+LT abre Teste.mp4 em H.264 Baseline, sem som.
+RT abre Teste.m3u8 e lê em sequência os três arquivos .ts do pendrive, sem som. Não exige rede.
+Os três testes duram seis segundos cada. B interrompe. Y na interface sai.
+Se travar, registre qual botão usou e se chegou a aparecer o primeiro quadro.
 
-Teste HTTP
-Crie CINE360/STREAM.TXT como texto simples sem BOM, com um URL na primeira linha. Exemplo de formato (endereço fictício)
-http://192.0.2.1:8080/video.mpg
+Navegação
+LB/RB alternam filmes e séries. Esquerda e direita percorrem títulos. A abre detalhes e B volta. X marca favoritos até sair. Nos detalhes das séries use cima e baixo para a temporada e esquerda e direita para o episódio.
+Nos detalhes, A abre o .mpg indicado, LT usa .mp4 e RT usa .m3u8 com o mesmo nome base. Veja Arquivos.txt.
 
-Na tela inicial pressione BACK. Nos detalhes de um título, BACK usa o nome de Arquivos.txt com a extensão .TXT no lugar de .mpg, por exemplo CINE360/66630267.TXT. A continua abrindo o .mpg local. B interrompe a reprodução. Se o DHCP falhar, confira o cabo e reinicie o console.
+Rede opcional
+BACK na tela inicial lê CINE360/STREAM.TXT. Nos detalhes BACK usa o nome do vídeo com a extensão .TXT. A primeira linha deve conter um URL HTTP direto com IPv4 numérico e caminho. Só use arquivos de sua confiança em rede confiável, sem senhas. Não há criptografia HTTP. Conecte o cabo Ethernet antes de ligar e habilite DHCP no roteador. O pacote não contém servidor nem endereços de mídia.
+Sem HTTPS, DNS, redirecionamentos, transferência chunked, DRM, login ou páginas web. A conexão do Xbox não foi testada em hardware.
 
-Somente HTTP por IPv4 numérico com resposta 200 sem redirecionamento, compactação ou transferência em blocos HTTP chunked. Não há DNS, HTTPS, páginas web, login, MP4, HLS nem DRM. Use somente mídia de fonte confiável em rede confiável, sem senhas ou tokens. O tráfego HTTP não é criptografado. O vídeo precisa ser MPEG-PS com MPEG-1 e áudio MP2 estéreo a 48 kHz. Recomenda-se 320x240. Testado no PC com resposta HTTP gravada e fragmentada. Rede, áudio e vídeo no Xbox ainda não verificados.
+Limites
+MPG com MPEG-1 e MP2 estéreo a 48 kHz. MP4 comum não fragmentado com H.264 Baseline até 720x576 sem áudio. MP4 por HTTP baixa antes de reproduzir e tem limite de 32 MiB. Prefira 320x240.
+HLS limitado a playlist VOD simples com ENDLIST, até 64 KiB, segmentos MPEG-TS independentes de até 8 MiB cada, H.264 Baseline a 25 quadros/s. Os segmentos devem ter nomes relativos simples na mesma pasta, sem subpastas. Sem AAC, playlists mestre, transmissões ao vivo, criptografia ou fMP4. Por HTTP cada segmento é baixado antes de tocar e pode haver pausas.
+Os testes em computador confirmaram 150 quadros no MP4 e 150 na playlist local. O console físico ainda não foi testado.
 
-Cine360 • teste para Xbox 360 com XeLL Reloaded
-
-Extraia o pacote na raiz de um pendrive FAT32. Preserve qualquer xenon.elf anterior.
-A estrutura esperada é
-  xenon.elf
-  CINE360/Teste.mpg
-O arquivo Arquivos.txt é apenas uma referência. Não são necessários PC ligado, rede ou instalação na NAND.
-Com o console desligado, conecte o pendrive e inicie o XeLL pelo método configurado no seu RGH (geralmente Eject). O Aurora não abre este arquivo como XEX. Teste experimental, sem validação no hardware.
-
-Teste rápido
-1. Aguarde a tela CINE360. Pressione START para abrir o vídeo de seis segundos com um tom de áudio. Comece com o volume baixo.
-2. B interrompe o vídeo. Se o teste não abrir, confira o nome da pasta e tente com apenas um pendrive conectado.
-3. LB/RB alternam filmes e séries. Esquerda/direita percorrem os títulos. A abre detalhes e B volta. X marca favoritos até sair. Y sai para o sistema.
-4. Em séries, cima/baixo mudam a temporada e esquerda/direita escolhem o episódio. A nos detalhes procura o vídeo indicado na pasta CINE360.
-
-Catálogo
-Seleção offline obtida das seções de lançamentos e recentes do MegaFlix para desktop 1.2.2. Contém 24 filmes e 22 séries com 330 episódios listados. Os dados refletem a classificação do serviço na coleta. A presença na lista não indica disponibilidade de vídeo. As ilustrações são genéricas. Não há atualização automática, login, acesso ao player web ou transmissão do MegaFlix.
-
-Vídeos locais
-Use seus próprios arquivos MPEG-PS com vídeo MPEG-1 até 720x576 e áudio MP2 estéreo 48 kHz. Recomenda-se 320x240 ou 352x240 para os primeiros testes. MP4, MKV, H.264 e HLS não são suportados. Renomear a extensão não converte o formato. Arquivos menores que 2 GiB são recomendados. Veja Arquivos.txt para os nomes de cada título. O único vídeo incluído é o padrão de teste gerado para este projeto.
-
-Fontes
-Interface em C e dados em source. O Makefile parte de Free60Project/xenon-examples/template para o ambiente LibXenon com libfat. Execute make com DEVKITXENON configurado. A compilação de teste no Windows usou Zig/Clang, LLD e as bibliotecas da imagem free60/libxenon. O Makefile padrão não foi testado aqui.
-https://github.com/Free60Project/xenon-examples
-https://github.com/Free60Project/libxenon
-https://github.com/phoboslab/pl_mpeg
-O cabeçalho pl_mpeg.h inclui a licença MIT. A fonte da prévia font_8x16.h mantém o aviso GPL original.
-
+Referências
+Ícones de filmes, TV e favoritos adaptados do arquivo XuperTV 360 fornecido. Licença MIT em Licencas. Não inclui o executável XEX.
+Free60 LibXenon, pl_mpeg, minimp4 e h264bsd. Fontes e avisos no pacote de código. O Makefile destina-se a LibXenon com libfat. A versão de teste foi compilada no Windows com Zig/Clang e LLD usando as bibliotecas do Free60.
