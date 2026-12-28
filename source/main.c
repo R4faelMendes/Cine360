@@ -76,14 +76,18 @@ static void audio(plm_t *m,plm_samples_t *a,void *u){
  }
  if(xenon_sound_get_unplayed()<32768)xenon_sound_submit(pcm,a->count*4);
 }
+#include "stream.h"
 static int play(const char *name){
  const char *dev;char path[128];int handle=-1;FILE *fp=NULL;
  for(int i=0;i<16&&!fp;i++){
  handle=bdev_enum(handle,&dev);if(handle<0)break;
  snprintf(path,sizeof path,"%s:/CINE360/%s",dev,name);fp=fopen(path,"rb");
  }
- if(!fp)return 1;
- plm_t *m=plm_create_with_file(fp,1);
+ if(!fp)return strstr(name,".TXT")?3:1;
+ if(strstr(name,".TXT"))return stream(fp);
+ return run_movie(plm_create_with_file(fp,1));
+}
+static int run_movie(plm_t *m){
  if(!m)return 2;
  if(!plm_has_headers(m)||plm_get_width(m)<=0||plm_get_width(m)>720||plm_get_height(m)>576||
  (plm_get_num_audio_streams(m)&&plm_get_samplerate(m)!=48000)){plm_destroy(m);return 2;}
@@ -91,6 +95,7 @@ static int play(const char *name){
  plm_set_audio_decode_callback(m,audio,NULL);plm_set_audio_lead_time(m,0.06);
  console_clrscr();uint64_t last=mftb();
  while(!plm_has_ended(m)){
+ if(online){pump();if(failed)break;}
  usb_do_poll();struct controller_data_s pad={0};
  if(get_controller_data(&pad,0)&&pad.b)break;
  uint64_t now=mftb();unsigned elapsed=tb_diff_usec(now,last);
@@ -101,6 +106,7 @@ static int play(const char *name){
 #endif
 #include "list.h"
 static int error;
+static const char *msg[]={"","Arquivo USB ausente","Use MPEG-1 com MP2 a 48 kHz","Confira o arquivo .TXT","Sem DHCP. Confira cabo e reinicie.","Sem resposta TCP","HTTP ou video incompativel"};
 static char file[48];
 static char *append(char *d,const char *p){while(*p)*d++=*p++;*d=0;return d;}
 static char *number(char *d,int v){if(v>=10)d=number(d,v/10);*d++='0'+v%10;*d=0;return d;}
@@ -120,7 +126,7 @@ unsigned *draw(void){
  text(18,9,2,R,"CINE360");
  text(203,18,1,t?D:W,"FILMES");text(290,18,1,t?W:D,"SERIES");
  rect(t?290:203,37,48,2,R);
- text(445,18,1,D,"MEGAFLIX  /  OFFLINE");
+ text(445,18,1,D,"USB + HTTP   /   0.2");
  art(375,54,245,126,k%8);
  const char *title=items[k].name;int len=0;while(title[len])len++;
  line(20,60,len>21?1:2,W,title,43);
@@ -128,12 +134,12 @@ unsigned *draw(void){
  number(append(number(buf,p+1)," / "),total[t]);text(100,105,1,D,buf);
  text(20,148,1,D,fav[k]?"X  Remover dos favoritos":"X  Adicionar aos favoritos");
  if(!page){
- if(error)text(20,174,1,R,"Falha ao abrir CINE360/Teste.mpg");
+ if(error)text(20,174,1,R,msg[error]);
  for(int i=0;i<4&&start+i<total[t];i++){int x=20+i*153,j=k-p+start+i;
  if(start+i==p)rect(x-3,196,147,103,R);
  art(x,199,141,71,j%8);rect(x,270,141,26,0x23232a);
  line(x+7,275,1,W,items[j].name,14);if(fav[j])text(x+123,275,1,R,"*");}
- text(20,319,1,D,"LB/RB  Categoria    A  Abrir    START  Teste USB    Y  Sair");
+ text(20,319,1,D,"LB/RB  Categoria   A  Abrir   BACK  HTTP   START  USB   Y  Sair");
  }else{
  if(t){
  const Season *q=&items[k].list[s];
@@ -143,7 +149,7 @@ unsigned *draw(void){
  int j=e/10*10+i;number(buf,q->ep[j]);rect(20+i*56,219,50,27,j==e?R:0x292932);text(34+i*56,224,1,W,buf);}
  }
  filename();text(20,258,1,W,"USB  /  CINE360  /");text(184,258,1,D,file);
- text(20,282,1,R,error==1?"Arquivo nao encontrado no pendrive.":error==2?"Use MPEG-1 com audio MP2 a 48 kHz.":"A  Reproduzir do pendrive");
+ text(20,282,1,R,error?msg[error]:"A  Video USB (.mpg)       BACK  HTTP (.TXT)");
  text(20,319,1,D,t?"Cima/Baixo  Temporada    < >  Episodio    B  Voltar":"B  Voltar");
  }
  return &frame[0][0];
@@ -151,9 +157,10 @@ unsigned *draw(void){
 int key(int a){
  int d=a==1||a==3?-1:1;
  if(a)error=0;
- if(a==9){
+ if(a==9||a==10){
 #ifndef PREVIEW
- error=play("Teste.mpg");
+ if(a==10&&page){filename();char *ext=strrchr(file,46);if(ext)strcpy(ext,".TXT");error=play(file);return 0;}
+ error=play(a==9?"Teste.mpg":"STREAM.TXT");
 #endif
  page=0;return 0;}
  if(a==8)fav[indexNow()]^=1;
@@ -187,7 +194,7 @@ int main(void){
  usb_do_poll();struct controller_data_s pad={0};
  if(get_controller_data(&pad,0)){
  if(pad.y||pad.logo)exit(0);
- int a=pad.left?1:pad.right?2:pad.up?3:pad.down?4:pad.a?5:pad.b?6:(pad.lb||pad.rb)?7:pad.x?8:pad.start?9:0;
+ int a=pad.left?1:pad.right?2:pad.up?3:pad.down?4:pad.a?5:pad.b?6:(pad.lb||pad.rb)?7:pad.x?8:pad.start?9:pad.back?10:0;
  if(a&&a!=prev){key(a);dirty=1;}prev=a;}
  if(dirty){draw();for(unsigned y=0;y<h;y++)for(unsigned x=0;x<w;x++){
  unsigned c=frame[y*352/h][x*640/w];console_pset(x,y,c>>16,c>>8,c);}
@@ -195,5 +202,6 @@ int main(void){
  }
 }
 #endif
+
 
 
