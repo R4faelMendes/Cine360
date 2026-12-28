@@ -1,29 +1,5 @@
-Cine360 0.3 | Xbox 360 com XeLL Reloaded | Versão experimental
+Cine360 0.4 — fontes dos dois protótipos sob GPL v2, com as licenças originais dos componentes preservadas.
 
-Este aplicativo funciona de forma independente do PC. O catálogo é uma seleção offline de 24 filmes e 22 séries, sem os vídeos. Não há ligação com o player do MegaFlix. A interface está em português brasileiro. Não há tradução ou dublagem dos vídeos.
-
-Como testar
-Preserve o xenon.elf anterior em outro lugar e extraia o ZIP na raiz de um pendrive FAT32. Mantenha a pasta CINE360 junto do ELF. Inicie o XeLL conforme a configuração do seu RGH, geralmente com Eject.
-Na tela inicial, pressione e solte um botão de cada vez.
-START abre Teste.mpg com imagem e um tom de áudio. Comece com o volume baixo.
-LT abre Teste.mp4 em H.264 Baseline, sem som.
-RT abre Teste.m3u8 e lê em sequência os três arquivos .ts do pendrive, sem som. Não exige rede.
-Os três testes duram seis segundos cada. B interrompe. Y na interface sai.
-Se travar, registre qual botão usou e se chegou a aparecer o primeiro quadro.
-
-Navegação
-LB/RB alternam filmes e séries. Esquerda e direita percorrem títulos. A abre detalhes e B volta. X marca favoritos até sair. Nos detalhes das séries use cima e baixo para a temporada e esquerda e direita para o episódio.
-Nos detalhes, A abre o .mpg indicado, LT usa .mp4 e RT usa .m3u8 com o mesmo nome base. Veja Arquivos.txt.
-
-Rede opcional
-BACK na tela inicial lê CINE360/STREAM.TXT. Nos detalhes BACK usa o nome do vídeo com a extensão .TXT. A primeira linha deve conter um URL HTTP direto com IPv4 numérico e caminho. Só use arquivos de sua confiança em rede confiável, sem senhas. Não há criptografia HTTP. Conecte o cabo Ethernet antes de ligar e habilite DHCP no roteador. O pacote não contém servidor nem endereços de mídia.
-Sem HTTPS, DNS, redirecionamentos, transferência chunked, DRM, login ou páginas web. A conexão do Xbox não foi testada em hardware.
-
-Limites
-MPG com MPEG-1 e MP2 estéreo a 48 kHz. MP4 comum não fragmentado com H.264 Baseline até 720x576 sem áudio. MP4 por HTTP baixa antes de reproduzir e tem limite de 32 MiB. Prefira 320x240.
-HLS limitado a playlist VOD simples com ENDLIST, até 64 KiB, segmentos MPEG-TS independentes de até 8 MiB cada, H.264 Baseline a 25 quadros/s. Os segmentos devem ter nomes relativos simples na mesma pasta, sem subpastas. Sem AAC, playlists mestre, transmissões ao vivo, criptografia ou fMP4. Por HTTP cada segmento é baixado antes de tocar e pode haver pausas.
-Os testes em computador confirmaram 150 quadros no MP4 e 150 na playlist local. O console físico ainda não foi testado.
-
-Referências
-Ícones de filmes, TV e favoritos adaptados do arquivo XuperTV 360 fornecido. Licença MIT em Licencas. Não inclui o executável XEX.
-Free60 LibXenon, pl_mpeg, minimp4 e h264bsd. Fontes e avisos no pacote de código. O Makefile destina-se a LibXenon com libfat. A versão de teste foi compilada no Windows com Zig/Clang e LLD usando as bibliotecas do Free60.
+Os scripts estão em work e são usados a partir da pasta acima de work no PowerShell. Requerem Zig 0.13.0 para Windows em work/node_modules, Node.js e ferramentas externas.
+XEX: compile xex-link do repositório https://github.com/landaire/xenon-forge na revisão fc72867d5e4aeca70f003f42e5155ad1c52df8c0 em work/forge/target/debug. Crie work/aacobj. Execute work/aac.ps1, work/bear2.ps1 e work/x4.ps1. Usa libgcc.a de 32 bits do GCC Xenon 16.2.0 em work/usr/local/xenon/lib/gcc/xenon/16.2.0/32. Veja work/title para o manifesto, imports e programa. O certificado raiz incorporado é GTS Root R4, do conjunto de raízes do Node.js. O teste local de HTTPS está em work/hosttls.ps1.
+ELF: requer as bibliotecas da imagem free60/libxenon em work/usr/local/xenon, incluindo libfat. Crie work/objs e work/usb4. Use work/aac.ps1, work/avc.ps1, node work/flags.js, work/compile4.ps1 e work/link4.ps1. O arquivo work/flags.js ajusta os atributos das seções da biblioteca para o linker LLD. A mídia de teste fica no pacote USB. As dependências de compilação externas não estão incluídas.
