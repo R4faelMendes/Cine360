@@ -1,0 +1,83 @@
+#include "avc/h264bsd_decoder.h"
+#define MINIMP4_IMPLEMENTATION
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wsign-compare"
+#pragma GCC diagnostic ignored "-Wunused-variable"
+#include "minimp4.h"
+#pragma GCC diagnostic pop
+static int present(unsigned char *pic,unsigned w,unsigned h,unsigned delay);
+typedef struct { FILE *fp; unsigned char *data; size_t len; } Media;
+static int remote_read(int64_t,void*,size_t);
+static int media_read(int64_t off,void *dst,size_t n,void *user){
+ Media *m=user;if(off<0||(uint64_t)off>m->len||n>m->len-off)return 1;
+ if(m->fp)return file_read_impl(m->fp,off,dst,n);
+ if(!m->data)return remote_read(off,dst,n);
+ memcpy(dst,m->data+(size_t)off,n);return 0;
+}
+static void play_audio6(unsigned,unsigned);
+static U timeline6(U,U);
+#include "ff9.h"
+static int feed(storage_t *dec,unsigned char *p,unsigned n,unsigned delay,int *count){
+ unsigned tries=0;
+ while(n){
+ u32 read=0,status=h264bsdDecode(dec,p,n,*count,&read);
+ if(status>=H264BSD_ERROR||read>n||(!read&&++tries>3))return 8;
+ if(read)tries=0;
+ p+=read;n-=read;
+ if(status==H264BSD_PIC_RDY){
+ u32 id,key,errors;u8 *pic;
+ while((pic=h264bsdNextOutputPicture(dec,&id,&key,&errors))){
+ unsigned w=h264bsdPicWidth(dec)*16,h=h264bsdPicHeight(dec)*16;
+ if(!w||!h||w>720||h>576)return 8;
+ ++*count;U interval=timeline6(*count,delay);play_audio6(*count,interval);if(present(pic,w,h,interval))return 7;
+ }}
+ }
+ return 0;
+}
+static int nal(storage_t *d,const void *src,int size,unsigned delay,int *count){
+ if(size<1||size>2097152)return 8;
+ unsigned char *b=calloc(1,size+68);if(!b)return 8;
+ b[3]=1;memcpy(b+4,src,size);
+ int r=d?feed(d,b,size+4,delay,count):decode9(b,size+4,render9,delay,count);free(b);return r;
+}
+#include "pcm.h"
+static int mp4_video(Media *src){
+ Sound snd={0};
+ MP4D_demux_t mp={0};if(!MP4D_open(&mp,media_read,src,src->len))return 8;
+ unsigned t=0;while(t<mp.track_count&&mp.track[t].object_type_indication!=MP4_OBJECT_TYPE_AVC)t++;
+ int ff=0;unsigned last=40000;int r=8,count=0;storage_t *d=NULL;
+ if(t==mp.track_count)goto end;
+ MP4D_track_t *v=&mp.track[t];unsigned prefix=v->CodecDescription.avc1.lengthSizeMinusOne+1;
+ if(prefix>4||!v->timescale)goto end;
+ 
+ int size=0;const unsigned char *sps=MP4D_read_sps(&mp,t,0,&size);
+ if(!sps||size<2)goto end;
+ if(sps[1]==66&&src->data){d=h264bsdAlloc();if(!d||h264bsdInit(d,1))goto end;}
+ else{if(open9())goto end;ff=1;}
+ if(nal(d,sps,size,0,&count))goto end;
+ const void *pps=MP4D_read_pps(&mp,t,0,&size);if(!pps||nal(d,pps,size,0,&count))goto end;
+ r=0;
+ start_sound(&snd,&mp);
+ for(unsigned j=0;j<v->sample_count&&!r;j++){
+ unsigned bytes,dt,pt,dur;int sync;
+ int64_t offset=MP4D_frame_offset(&mp,t,j,&bytes,&dt,&pt,&dur,&sync);
+ if(!bytes||bytes>2097152){r=8;break;}
+ unsigned char *b=malloc(bytes);
+ if(!b||media_read(offset,b,bytes,src)){free(b);r=8;break;}
+ sync_sound(&snd,src,&mp,((uint64_t)dt+dur)*48000/v->timescale);
+ unsigned delay=(unsigned)((uint64_t)dur*1000000/v->timescale);
+ last=delay;
+ for(unsigned i=0;i<bytes&&!r;){
+ if(bytes-i<prefix){r=8;break;}
+ unsigned len=0;for(unsigned a=0;a<prefix;a++)len=(len<<8)|b[i++];
+ if(!len||len>bytes-i){r=8;break;}
+ r=nal(d,b+i,len,delay,&count);i+=len;
+ }free(b);
+ }
+if(!r&&ff)r=decode9(NULL,0,render9,last,&count);
+end:
+ if(ff)close9();
+ if(snd.dec)NeAACDecClose(snd.dec);
+ if(d){h264bsdShutdown(d);h264bsdFree(d);}MP4D_close(&mp);return r?r:count?0:8;
+}
+

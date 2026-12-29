@@ -1,0 +1,17 @@
+$z=(Get-ChildItem work/node_modules -Filter zig.exe -Recurse).FullName
+$xl=(Resolve-Path work/forge/target/debug/xex-link.exe).Path
+$gcc=(Resolve-Path work/usr/local/xenon/lib/gcc/xenon/16.2.0/32/libgcc.a).Path
+Push-Location work/basic15
+try{
+& $z cc -target powerpc-linux-musl -std=gnu11 -fno-stack-protector -DNDEBUG -Wall -Wextra -Werror -ffunction-sections -fdata-sections -fno-builtin -fno-pic -O2 -I../bearssl-0.6/inc -c main.c imports.S -o app.o
+if($LASTEXITCODE){return}
+& $z ld.lld -m elf32ppc --gc-sections -T link.x app.o -o cine.elf
+if($LASTEXITCODE){return}
+& $xl cine.elf default.xex --manifest xex.toml
+if(!$LASTEXITCODE){& $xl imports default.xex}
+}finally{Pop-Location}
+
+
+
+
+
