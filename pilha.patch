@@ -1,0 +1,26 @@
+--- a/crates/xex2/src/builder.rs
++++ b/crates/xex2/src/builder.rs
+@@ -291,7 +291,7 @@ fn build_inner(b: Xex2Builder) -> Result<Vec<u8>> {
+ 	// Calculate where blobs will land. Start placing them right after the
+ 	// optional-header index.
+ 	let resource_info = checked_resource_info(&b)?;
+-	let entry_count = 4
++	let entry_count = 5
+ 		+ b.entry_point.is_some() as usize
+ 		+ b.bounding_path.is_some() as usize
+ 		+ b.tls_info.is_some() as usize
+@@ -344,7 +344,8 @@ fn build_inner(b: Xex2Builder) -> Result<Vec<u8>> {
+ 	if let Some(entry) = b.entry_point {
+ 		entries.push(OptEntry::Inline { key: OptionalHeaderKey::EntryPoint as u32, value: entry.0 });
+ 	}
+-	entries.push(OptEntry::Inline { key: OptionalHeaderKey::ImageBaseAddress as u32, value: b.load_address.0 });
++	entries.push(OptEntry::Inline { key: OptionalHeaderKey::DefaultStackSize as u32, value: 0x100000 });
++ entries.push(OptEntry::Inline { key: OptionalHeaderKey::ImageBaseAddress as u32, value: b.load_address.0 });
+ 	// The kernel looks keys up with a binary search, so the index must be in
+ 	// ascending key order.
+ 	entries.sort_by_key(|entry| match *entry {
+@@ -1055,3 +1056,4 @@ mod tests {
+ 		assert_eq!(parse_with(&|blob| BigEndian::write_u32(&mut blob[0..4], 3)), None);
+ 	}
+ }
++
