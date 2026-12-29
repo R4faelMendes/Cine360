@@ -1,0 +1,7 @@
+[workspace]
+resolver="2"
+members=["xex-link","xex-relocations"]
+[patch."https://github.com/landaire/acceleration"]
+xex2={path="../acc/crates/xex2"}
+xecrypt={path="../acc/crates/xecrypt"}
+xenon_types={path="../acc/crates/xenon_types"}
