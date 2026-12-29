@@ -16,7 +16,7 @@ static char *copy5(char *d,char *src,int max,char stop){
 }
 static void make_req(char *req){
  char *p=add(req,post?"POST ":"GET ");p=add(p,path);
- p=add(add(add(p," HTTP/1.0\r\nHost: "),host6),"\r\nUser-Agent: Cine360/0.16\r\nAccept-Encoding: identity\r\nConnection: close\r\n");
+ p=add(add(add(p," HTTP/1.0\r\nHost: "),host6),"\r\nUser-Agent: Cine360/0.17\r\nAccept-Encoding: identity\r\nConnection: close\r\n");
  if(range_mode==1){p=num(add(p,"Range: bytes="),offset5);p=num(add(p,"-"),offset5+CHUNK-1);p=add(p,"\r\n");}
  if(post)add(p,"Content-Type: application/x-www-form-urlencoded\r\nContent-Length: 19\r\n\r\nuserEpisodes=%5B%5D");
  else add(p,"\r\n");
@@ -55,5 +55,6 @@ static int read_reply(br_sslio_context *io){
 #ifdef TEST_TRANSPORT
 #undef br_sslio_read
 #endif
+
 
 
