@@ -101,7 +101,7 @@ static void display5(void){
  if(!*note&&!detail)text5(22,298,1,MUTED5,"A  Detalhes   X  Favoritar   LT  HLS online   RT  FFmpeg local   B  Voltar",72);
  if(*note)text5(22,298,1,0x8acafa,note,74);
  rect5(0,320,640,40,0x251e19);
- text5(22,331,1,SOFT5,detail?(sn?"Cima/baixo  Temporada    Esq/dir  Episódio    B  Voltar":"B  Voltar"):"LB/RB  Seção   Y  Online   START  MP4   LS  Web   BACK  Local   B  Menu",74);
+ text5(22,331,1,SOFT5,detail?(sn?"Cima/baixo  Temporada    Esq/dir  Episódio    B  Voltar":"B  Voltar"):"LB/RB  Seção   Y  Online   START  MP4   LS  Web   BACK  Local   B  Sair",74);
  flip();
 }
 static void status5(const char *s){add(note,s);display5();}
@@ -140,7 +140,7 @@ static void launch5(int mode){
 }
 #include "browser.h"
 static void ui5(void){
- U prev=keys();display5();
+ U prev=0;display5();
 #ifndef TEST_TRANSPORT
  log6("24 Tela enviada\r\n");
 #endif
@@ -172,6 +172,7 @@ static void ui5(void){
  }
  prev=keys();display5();
  }}
+
 
 
 

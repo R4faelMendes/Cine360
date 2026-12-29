@@ -71,7 +71,7 @@ static void browse(int tab){
  }}
 static void log6(const char *line){
  static U end;
- const char *file="game:\\Cine360-inicio.txt";
+ const char *file="game:\\Cine360-014.txt";
  U h=CreateFileA(file,0x40000000,1,0,4,128,0);
  if(!h||h==0xffffffff)return;
  extern int NtWriteFile(U,U,U,U,U*,const void*,U,int64_t*);
@@ -84,7 +84,7 @@ static void log6(const char *line){
 }
 static int boot_choice(const char *status){
  to16(body,status);
- return menu(u"Cine360  0.13",u"Catálogo simples",u"Abrir player",u"Sair");
+ return menu(u"Cine360  0.14",u"Catálogo simples",u"Abrir player",u"Sair");
 }
 static void simple6(void){
  for(;;){
@@ -110,37 +110,12 @@ static int graphical6(void){
  log6("25 Fechando video\r\n");close_display();return 0;
 }
 void _start(void *ctx){
- pause_ms(1100);
-#ifdef DIAG12
- extern int check12(void);if(check12())for(;;)pause_ms(500);
-#endif
-#ifdef PROBE11
- if(!teststream13(1))for(;;)pause_ms(500);
-#endif
-#ifdef PROBE10
- if(portal10(-1)||web10.n!=1||web10.links[0].kind!='v')for(;;)pause_ms(500);
-#endif
-#ifdef PROBE9
- len6=sizeof part0;memcpy(block6,part0,len6);
- if(segment6()!=7)for(;;)pause_ms(500);
-#endif
- log6("01 Cine360 0.13\r\n");
- const char *msg="Escolha o catálogo simples para testar sem vídeo. Abra o player para usar a interface completa.";
- for(;;){
- log6("10 Menu do sistema\r\n");
- int a=boot_choice(msg);
- if(a<0){
- log6("11 Menu indisponivel\r\n");
- for(U i=0;i<300;i++){if(keys()&0x2000)break;pause_ms(20);}
- break;
- }
- if(a==2)break;
- if(a==0){log6("12 Catalogo simples\r\n");simple6();continue;}
- char test[512];log6(js7("video.src=\"test.mp4\";",test)==1?"18 JS OK\r\n":"18 JS falhou\r\n");int r=graphical6();
- static const char *reason[]={"Player encerrado.","Vídeo 01: tela já em uso.","Vídeo 02: resolução incompatível.","Vídeo 03: área de exibição incompatível.","Vídeo 04: sem memória para comandos.","Vídeo 05: sem memória para imagem.","Vídeo 06: resolução acima do limite."};
- msg=reason[r>=0&&r<=6?r:6];
- }
- log6("90 Saida do aplicativo\r\n");XamLoaderTerminateTitle();
+ pause_ms(300);
+ log6("01 Cine360 0.14 direto\r\n");
+ int r=graphical6();
+ if(r){char line[64];add(num(add(line,"26 Erro de video "),r),"\r\n");log6(line);pause_ms(1200);}
+ log6("90 Saida do aplicativo\r\n");
+ XamLoaderTerminateTitle();
 }
 void *memcpy(void *dst,const void *src,size_t n){unsigned char *d=dst;const unsigned char *s=src;while(n--)*d++=*s++;return dst;}
 void *memmove(void *dst,const void *src,size_t n){unsigned char *d=dst;const unsigned char *s=src;if(d<=s)return memcpy(dst,src,n);while(n){n--;d[n]=s[n];}return dst;}
@@ -156,6 +131,7 @@ void rust_eh_personality(void){}
 #include <math.h>
 int __fpclassify(double d){return __builtin_fpclassify(FP_NAN,FP_INFINITE,FP_NORMAL,FP_SUBNORMAL,FP_ZERO,d);}
 void *sbrk(int n){(void)n;return (void*)-1;}
+
 
 
 
