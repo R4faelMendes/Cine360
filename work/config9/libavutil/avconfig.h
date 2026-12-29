@@ -1,0 +1,3 @@
+#include "config.h"
+#define AV_HAVE_BIGENDIAN HAVE_BIGENDIAN
+#define AV_HAVE_FAST_UNALIGNED 0
