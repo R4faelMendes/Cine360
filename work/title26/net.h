@@ -17,7 +17,7 @@ static char *copy5(char *d,char *src,int max,char stop){
 #include "form25.h"
 static void make_req(char *req){
  char *p=add(req,post==3?"HEAD ":post?"POST ":"GET ");p=add(p,path);
- p=add(add(add(p," HTTP/1.0\r\nHost: "),host6),"\r\nUser-Agent: Cine360/0.25\r\nAccept-Encoding: identity\r\nConnection: close\r\n");
+ p=add(add(add(p," HTTP/1.0\r\nHost: "),host6),"\r\nUser-Agent: Cine360/0.26\r\nAccept-Encoding: identity\r\nConnection: close\r\n");
  if(range_mode==1){p=num(add(p,"Range: bytes="),offset5);p=num(add(p,"-"),offset5+CHUNK-1);p=add(p,"\r\n");}
  if(post==2){p=num(add(p,"Content-Type: application/x-www-form-urlencoded\r\nContent-Length: "),strlen(form25));add(add(p,"\r\n\r\n"),form25);}else if(post==1)add(p,"Content-Type: application/x-www-form-urlencoded\r\nContent-Length: 19\r\n\r\nuserEpisodes=%5B%5D");
  else add(p,"\r\n");

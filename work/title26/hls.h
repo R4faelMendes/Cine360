@@ -137,7 +137,12 @@ static int provider6(int index){
  found++;
  if(direct){last=play_url6(u);if(!last)return 0;continue;}
  char result[512];int r=source10(u,result);event12("PT-BR source",r);if(id==2&&http12==521)luluDown=1;
- if(!r&&*result){if(keys()&0x2000)return 0;last=play_url6(result);if(!last)return 0;if(select9)return last;}
+ if(!r&&*result){if(keys()&0x2000)return 0;last=play_url6(result);
+ if(id==9&&(last==7||last==8)&&!http12&&!(keys()&0x2000)){
+ char alternate[512];
+ if(!source10(u,alternate)&&alternate[0]&&strcmp(alternate,result)&&!(keys()&0x2000))last=play_url6(alternate);
+ }
+ if(!last)return 0;if(select9)return last;}
  else if(!last)last=r?r:12;
  }
  if(luluDown&&(!last||last==18||last==12||last==17))return 23;

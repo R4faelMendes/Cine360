@@ -116,7 +116,7 @@ static void geteps(void){
  int r=request5(dest,1);if(r){errnet(r);return;}parse_episodes();
 }
 static void message5(void){
- if(online&&!*note&&!urls[ee][0])add(note,"A  Automático   RS  Upbolt   RB  Lulustream   Y  Fontes");
+ if(online&&!*note&&!urls[ee][0])add(note,"A  Automático   RS  Upbolt   RB  Vidnest   Y  Fontes");
 }
 static void open5(void){
  ss=ee=sn=en=0;urls[0][0]=summary[0]=note[0]=0;
@@ -148,16 +148,17 @@ static void launch5(int mode){
  else if(mode==3){status5("FFmpeg: carregando teste HLS online...");r=hls6(WEBTEST,1);if(r){num(add(note,"Teste HLS falhou. Código "),r);}else add(note,"Teste HLS encerrado.");return;}
  else if(mode==4){filename5();status5("Abrindo link da pasta Videos...");r=from_text6(name5);}
  else if(mode==5){status5("Reproduzindo teste local em três segmentos...");r=sample6();}
- else{status5(select9==6?"Consultando Upbolt PT-BR...":select9==1?"Consultando Vidhigh...":select9==2?"Consultando Lulustream...":"Buscando fontes PT-BR. B cancela entre tentativas.");r=provider6(ee);}
+ else{status5(select9==6?"Consultando Upbolt PT-BR...":select9==1?"Consultando Vidhigh...":select9==9?"Consultando Vidnest...":"Buscando fontes PT-BR. B cancela entre tentativas.");r=provider6(ee);}
+ if(select9==9&&(r==7||r==8)){add(note,"Vidnest sem conexão ou falha de vídeo. Y mostra outras fontes.");return;}
  if(r==23){add(note,"Lulustream indisponível (521). RB tenta de novo. Y mostra fontes.");return;}
  if(r==18){num(add(note,"Servidor indisponível. HTTP "),http12);return;}
- add(note,r==16?"Sem provedor PT-BR compatível.":r==15?"Arquivo .txt não encontrado em Videos.":r==12?(select9==6?"Upbolt sem vídeo direto.":select9==1?"Vidhigh sem MP4/HLS direto.":select9==2?"Lulustream sem MP4/HLS direto.":"Sem vídeo direto. Y mostra as fontes PT-BR."):r==14?"Lista HLS ou segmento incompatível.":r==13?"Endereço HTTPS incompatível.":r==1?"Arquivo ausente na pasta Videos.":r==11?"Servidor sem suporte a leitura parcial do MP4.":r?"Não foi possível abrir o vídeo. Teste H.264 de 8 bits em SD.":"Reprodução encerrada.");
+ add(note,r==16?"Sem provedor PT-BR compatível.":r==15?"Arquivo .txt não encontrado em Videos.":r==12?(select9==6?"Upbolt sem vídeo direto.":select9==1?"Vidhigh sem MP4/HLS direto.":select9==9?"Vidnest sem MP4/HLS direto.":"Sem vídeo direto. Y mostra as fontes PT-BR."):r==14?"Lista HLS ou segmento incompatível.":r==13?"Endereço HTTPS incompatível.":r==1?"Arquivo ausente na pasta Videos.":r==11?"Servidor sem suporte a leitura parcial do MP4.":r?"Não foi possível abrir o vídeo. Teste H.264 de 8 bits em SD.":"Reprodução encerrada.");
 }
 #include "browser.h"
 static void ui5(void){
  U prev=0;display5();
 #ifndef TEST_TRANSPORT
- log6("24 Menu enviado\r\n");
+ first26();log6("24 Menu enviado\r\n");
  prev=keys();log6("25 Controle consultado\r\n");
 #endif
  for(;;){
@@ -186,7 +187,7 @@ static void ui5(void){
  if((a&0x8000)&&online&&(!sn||en))browser10(ee);
  else if((a&0x20000)&&(!sn||en))launch5(4);
  else if((a&0x4000)&&(!sn||en))launch5(1);
- else if((a&0x1380)&&online&&(!sn||en)){select9=a&128?6:a&256?1:a&512?2:0;launch5(2);select9=0;}
+ else if((a&0x1380)&&online&&(!sn||en)){select9=a&128?6:a&256?1:a&512?9:0;launch5(2);select9=0;}
  message5();
  }
  prev=keys();display5();

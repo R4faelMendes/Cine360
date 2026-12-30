@@ -42,6 +42,7 @@ static U frame[360][640];
 static U clamp8(int);
 #include "scale18.h"
 static void flip(void){
+ if(sw==1280&&sh==720){draw_display(&frame[0][0],640,360);return;}
  scale18(canvas,sw,sh);
  draw_display(canvas,sw,sh);
 }

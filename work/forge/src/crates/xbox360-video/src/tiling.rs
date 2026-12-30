@@ -66,6 +66,24 @@ pub fn tile_image(tiled: &mut [u32], target: TiledTarget, source: SourceImage<'_
         let Some(rows) = tiled.get_mut(row_base..row_base + (tiles_wide - 1) * TILE_WORDS + 64) else {
             return;
         };
+        // Cine360: expand a 640 by 360 source directly into a 720p tiled surface.
+        if source.width == 640 && source.height == 360 && surface_width == 1280 && target.tiles_high == 23 {
+            if let Some(row) = source.row(y / 2) {
+                for (tile, pixels) in rows.chunks_mut(TILE_WORDS).zip(row.chunks_exact(16)) {
+                    for (slot, out) in tile[..64].chunks_exact_mut(16).enumerate() {
+                        let x = (slot ^ swap) * 4;
+                        let a = scanout_word(pixels[x]);
+                        let b = scanout_word(pixels[x+1]);
+                        let c = scanout_word(pixels[x+2]);
+                        let d = scanout_word(pixels[x+3]);
+                        out.copy_from_slice(&[a,a,b,b,a,a,b,b,c,c,d,d,c,c,d,d]);
+                    }
+                }
+            } else {
+                for tile in rows.chunks_mut(TILE_WORDS) { tile[..64].fill(0); }
+            }
+            continue;
+        }
         let (upper, lower) = (source.row(y), source.row(y + 1));
         if let (Some(upper), Some(lower)) = (upper, lower)
             && upper.len() >= surface_width
@@ -191,5 +209,21 @@ mod tests {
                 assert_eq!(tiled[word], expected, "pixel ({x}, {y})");
             }
         }
+    }
+}
+
+
+#[cfg(test)]
+#[test]
+fn cine360_720p_equivalence() {
+    let frame: Vec<u32> = (0..640*360).map(|i| (i*47) ^ (i>>5)).collect();
+    let expanded: Vec<u32> = (0..1280*720).map(|i| frame[(i/1280/2)*640+(i%1280)/2]).collect();
+    for pitch in [40, 48] {
+        let mut a = vec![42u32;pitch*23*1024];
+        let mut b = a.clone();
+        let target = || TiledTarget{pitch_tiles:pitch as u32,tiles_wide:40,tiles_high:23};
+        tile_image(&mut a,target(),SourceImage{pixels:&frame,width:640,height:360,stride:640});
+        tile_image(&mut b,target(),SourceImage{pixels:&expanded,width:1280,height:720,stride:1280});
+        assert!(a==b);
     }
 }

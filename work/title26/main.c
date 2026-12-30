@@ -24,14 +24,16 @@ static void pause_ms(int ms){long long t=-10000LL*ms;KeDelayExecutionThread(0,0,
 static int check(void){
  static U wsa[256];static int started;
  if(!started){if(NetDll_XNetStartup(1,0)||NetDll_WSAStartup(1,0x202,wsa))return 6;started=1;}
- U ip=cached25(host6,now());int cached=ip!=0;
+ http12=0;U ip=cached25(host6,now()),second=0;int cached=ip!=0;
 retry25:
  if(!ip){
  DNS *dns=0;
  if(NetDll_XNetDnsLookup(1,host6,0,&dns)||!dns)return 7;
  for(int i=0;i<250&&dns->status!=0;i++)pause_ms(20);
  ip=(!dns->status&&dns->count)?dns->ip[0]:0;
+ if(ip&&dns->count>1&&dns->ip[1]!=ip)second=dns->ip[1];
  NetDll_XNetDnsRelease(1,dns);if(!ip)return 7;remember25(host6,ip,now());}
+connect26: ;
  int fd=NetDll_socket(1,2,1,6);if(fd==-1)return 8;
  U addr[4]={0x000201bb,ip,0,0};int timeout=8000;
  NetDll_setsockopt(1,fd,65535,0x1005,&timeout,4);NetDll_setsockopt(1,fd,65535,0x1006,&timeout,4);
@@ -40,13 +42,15 @@ retry25:
  unsigned long long t;unsigned char seed[48];XeCryptRandom(seed,48);KeQuerySystemTime(&t);
  unsigned long long sec=t/10000000ULL;
  result=download(fd,584754+(U)(sec/86400),(U)(sec%86400),seed);
- 
+
  }
  NetDll_closesocket(1,fd);
+ if(result==8&&second&&!http12){ip=second;second=0;remember25(host6,ip,now());goto connect26;}
  if(result==8||result>=100){cachedIp25=0;if(cached&&!post){cached=0;ip=0;goto retry25;}}
  return result;
 }
 static void log6(const char*);
+static void first26(void);
 #include "remote.h"
 #include "hls.h"
 #include "ui.h"
@@ -75,9 +79,11 @@ static void browse(int tab){
  if(a<0||a>=2)return;
  page=a?(page?page-5:(total-1)/5*5):(page+5>=total?0:page+5);
  }}
+static int ready26;
 static void log6(const char *line){
+ if(!ready26)return;
  static U end;
- const char *file="game:\\Cine360-025.txt";
+ const char *file="game:\\Cine360-026.txt";
  U h=CreateFileA(file,0x40000000,1,0,4,128,0);
  if(!h||h==0xffffffff)return;
  extern int NtWriteFile(U,U,U,U,U*,const void*,U,int64_t*);
@@ -99,7 +105,14 @@ static void simple6(void){
  }
  browse(b);return;
  }}
-static U canvas6[1920*1080];
+extern U XamInputSetState(U,U,const void*);
+static void buzz26(void){
+ W motor[2]={12000,18000};
+ if(!XamInputSetState(0,0,motor)){
+ pause_ms(150);motor[0]=motor[1]=0;XamInputSetState(0,0,motor);
+ }
+}
+static void first26(void){ready26=1;buzz26();}
 static int graphical6(void){
  log6("20 Iniciando video\r\n");
  U size=start_display();
@@ -107,9 +120,13 @@ static int graphical6(void){
  log6("22 Video iniciado\r\n");
  sw=size>>16;sh=size&65535;
  if(!sw||!sh||sw>1920||sh>1080){close_display();return 6;}
- canvas=canvas6;
+ canvas=NULL;
+ if(sw!=1280||sh!=720){
+ canvas=malloc((size_t)sw*sh*sizeof(U));
+ if(!canvas){close_display();return 27;}
+ }
  log6("23 Preparando tela\r\n");ui5();
- log6("29 Fechando video\r\n");close_display();return 0;
+ log6("29 Fechando video\r\n");close_display();free(canvas);canvas=NULL;return 0;
 }
 static int welcome25(void){
  static const W *buttons[]={u"Abrir Cine360",u"Biblioteca simples",u"Sair"};
@@ -119,7 +136,7 @@ static int welcome25(void){
  if(NtCreateEvent(&event,0,0,0)<0)return 0;
  ov[3]=event;
  log6("02 Menu do sistema solicitado\r\n");
- U code=XamShowMessageBoxUI(0,u"Cine360 0.25",u"Escolha o modo de abertura. A biblioteca simples funciona sem iniciar o player.",3,buttons,0,0,result,ov);
+ U code=XamShowMessageBoxUI(0,u"Cine360 0.26",u"Escolha o modo de abertura. A biblioteca simples funciona sem iniciar o player.",3,buttons,0,0,result,ov);
  if(code==997){
  log6("03 Aguardando escolha\r\n");
  extern int NtWaitForSingleObjectEx(U,signed char,unsigned char,long long*);
@@ -135,13 +152,14 @@ static int welcome25(void){
 
 void _start(void *ctx){
  (void)ctx;
- log6("01 Cine360 0.25 inicio\r\n");
- pause_ms(800);
- U held=keys();int choice=(held&0x4000)?1:(held&0x8000)?0:welcome25();
+ buzz26();
+ U held=keys();ready26=(held&0x100)!=0;
+ log6("01 Cine360 0.26 diagnostico\r\n");
+ int choice=(held&0x4000)?1:(held&0x8000)?welcome25():0;
  if(choice==2){XamLoaderTerminateTitle();return;}
  if(choice==1){log6("10 Biblioteca simples\r\n");simple6();XamLoaderTerminateTitle();return;}
  int r=graphical6();
- if(r){char line[64];add(num(add(line,"26 Erro de video "),r),"\r\n");log6(line);simple6();}
+ if(r){ready26=1;char line[64];add(num(add(line,"26 Erro de video "),r),"\r\n");log6(line);simple6();}
  log6("90 Saida do aplicativo\r\n");
  XamLoaderTerminateTitle();
 }
@@ -159,12 +177,3 @@ void rust_eh_personality(void){}
 #include <math.h>
 int __fpclassify(double d){return __builtin_fpclassify(FP_NAN,FP_INFINITE,FP_NORMAL,FP_SUBNORMAL,FP_ZERO,d);}
 void *sbrk(int n){(void)n;return (void*)-1;}
-
-
-
-
-
-
-
-
-
