@@ -5,7 +5,7 @@ typedef unsigned U;
 typedef unsigned short W;
 extern U XamShowMessageBoxUI(U,const W*,const W*,U,const W**,U,U,U*,volatile U*);
 extern U XamGetOverlappedResult(volatile U*,U*,U);
-extern void XamLoaderTerminateTitle(void);
+extern void XamLoaderLaunchTitle(const char *,U);
 extern void KeDelayExecutionThread(int,int,long long*);
 extern void KeQuerySystemTime(unsigned long long*);
 extern void XeCryptRandom(void*,U);
@@ -79,31 +79,10 @@ static void browse(int tab){
  if(a<0||a>=2)return;
  page=a?(page?page-5:(total-1)/5*5):(page+5>=total?0:page+5);
  }}
-static int ready26;
-static void log6(const char *line){
- if(!ready26)return;
- static U end;
- const char *file="game:\\Cine360-027.txt";
- U h=CreateFileA(file,0x40000000,1,0,4,128,0);
- if(!h||h==0xffffffff)return;
- extern int NtWriteFile(U,U,U,U,U*,const void*,U,int64_t*);
- int64_t off=end;U io[2]={0};
- unsigned long long current[4]={0};
- if(NtQueryInformationFile(h,io,current,24,5)||current[1]>1048576){NtClose(h);return;}
- off=current[1];
- if(!NtWriteFile(h,0,0,0,io,line,strlen(line),&off))end+=io[1];
- NtClose(h);
-}
-// Never release a framebuffer while the GPU might still be reading it.
-void gpu_wait27(U stage,U tick){
- static unsigned long long start;
- unsigned long long t=now();
- if(tick==1||t<start)start=t;
- if(t-start<3000000ULL&&tick<2048)return;
- char line[72];add(num(add(line,"GPU timeout etapa "),stage),"\r\n");log6(line);
- XamLoaderTerminateTitle();
- for(;;)pause_ms(100);
-}
+#define LOG28 "Cine360-028.txt"
+#include "log28.h"
+#include "scan28.h"
+#include "capture28.h"
 static void simple6(void){
  for(;;){
  to16(body,"Modo simples. Os títulos salvos funcionam sem rede. B volta. Use Online para consultar o catálogo.");
@@ -122,21 +101,16 @@ static void buzz26(void){
  pause_ms(150);motor[0]=motor[1]=0;XamInputSetState(0,0,motor);
  }
 }
-static void first26(void){ready26=1;buzz26();}
+static void first26(void){buzz26();capture28();}
 static int graphical6(void){
  log6("20 Iniciando video\r\n");
  U size=start_display();
  if((int)size<=0){log6("21 Video recusado\r\n");return -(int)size;}
  log6("22 Video iniciado\r\n");
- sw=size>>16;sh=size&65535;
- if(!sw||!sh||sw>1920||sh>1080){close_display();return 6;}
- canvas=NULL;
- if(sw!=1280||sh!=720){
- canvas=malloc((size_t)sw*sh*sizeof(U));
- if(!canvas){close_display();return 27;}
- }
+ char mode[64];
+ char *m=num(add(mode,"22 Tela "),size>>16);add(num(add(m,"x"),size&65535u),"\r\n");log6(mode);
  log6("23 Preparando tela\r\n");ui5();
- log6("29 Fechando video\r\n");close_display();free(canvas);canvas=NULL;return 0;
+ log6("29 Fechando video\r\n");close_display();return 0;
 }
 static int welcome25(void){
  static const W *buttons[]={u"Abrir Cine360",u"Biblioteca simples",u"Sair"};
@@ -146,7 +120,7 @@ static int welcome25(void){
  if(NtCreateEvent(&event,0,0,0)<0)return 0;
  ov[3]=event;
  log6("02 Menu do sistema solicitado\r\n");
- U code=XamShowMessageBoxUI(0,u"Cine360 0.27",u"Escolha o modo de abertura. A biblioteca simples funciona sem iniciar o player.",3,buttons,0,0,result,ov);
+ U code=XamShowMessageBoxUI(0,u"Cine360 0.28",u"Escolha o modo de abertura. A biblioteca simples funciona sem iniciar o player.",3,buttons,0,0,result,ov);
  if(code==997){
  log6("03 Aguardando escolha\r\n");
  extern int NtWaitForSingleObjectEx(U,signed char,unsigned char,long long*);
@@ -162,18 +136,18 @@ static int welcome25(void){
 
 void _start(void *ctx){
  (void)ctx;
- ready26=1;
- log6("00 Entrada 0.27\r\n");
+ log6("00 Cine360 0.28 build 028 inicio\r\n");
+ char session[80];add(num(add(session,"00 Sessao "), (U)(now()/1000)),"\r\n");log6(session);
  buzz26();
- U held=keys();
- log6("01 Cine360 0.27 diagnostico\r\n");
+ U held=keys();direct28=(held&0x100)!=0;
+ log6("01 Cine360 0.28 diagnostico\r\n");
  int choice=(held&0x4000)?1:(held&0x8000)?welcome25():0;
- if(choice==2){XamLoaderTerminateTitle();return;}
- if(choice==1){log6("10 Biblioteca simples\r\n");simple6();XamLoaderTerminateTitle();return;}
+ if(choice==2){XamLoaderLaunchTitle(NULL,0);return;}
+ if(choice==1){log6("10 Biblioteca simples\r\n");simple6();XamLoaderLaunchTitle(NULL,0);return;}
  int r=graphical6();
- if(r){ready26=1;char line[64];add(num(add(line,"26 Erro de video "),r),"\r\n");log6(line);simple6();}
+ if(r){char line[64];add(num(add(line,"26 Erro de video "),r),"\r\n");log6(line);}
  log6("90 Saida do aplicativo\r\n");
- XamLoaderTerminateTitle();
+ XamLoaderLaunchTitle(NULL,0);
 }
 void *memcpy(void *dst,const void *src,size_t n){unsigned char *d=dst;const unsigned char *s=src;while(n--)*d++=*s++;return dst;}
 void *memmove(void *dst,const void *src,size_t n){unsigned char *d=dst;const unsigned char *s=src;if(d<=s)return memcpy(dst,src,n);while(n){n--;d[n]=s[n];}return dst;}

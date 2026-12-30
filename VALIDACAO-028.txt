@@ -1,0 +1,41 @@
+Cine360 0.28
+SHA-256 dos executáveis testados e distribuídos em pastas separadas
+
+1ED156EC30F6838BF13A336A5CFD8953772D040F3A1DD8A84256CD129A9561F2  Cine360-028/default.xex
+DD9145D3AB94083DF02B8CC6D11BADF55DC8E0A07E84130E36ED0CEAA1674088  Cores-028/default.xex
+
+Verificação dos XEX e imports sem avisos. Testes de vídeo simulados aprovados em 640x480, 852x480, 1280x720, 1920x1080 e 721x481. Nove casos simulados de HLS aprovados. Componentes de terceiros reutilizados da compilação anterior.
+
+Xenia master@95a5c3ee2 com Direct3D 12, sem controle físico e com cache habilitado.
+O processo do Cine360 permaneceu ativo pelos 25 segundos do ensaio, encerrado pelo script. O log do Xenia registrou 929 XE_SWAP. Trecho do arquivo gerado pelo app sem marcador de captura
+
+00 Cine360 0.28 build 028 inicio
+01 Cine360 0.28 diagnostico
+20 Iniciando video
+20 GPU adquirida
+21 LUT sem confirmacao
+33 Fila do Guia iniciada
+22 Video iniciado
+22 Tela 1280x720
+23 Preparando tela
+24 Tela sem confirmacao
+25 Endereco confirmado
+26 Menu enviado
+26 Controle consultado
+27 60 quadros enviados
+
+Trecho do teste de cores, que escreve diretamente na tela e não emite XE_SWAP
+
+00 Cores 0.28 inicio
+20 GPU adquirida
+21 LUT sem confirmacao
+31 Modo direto sem Guia
+24 Tela sem confirmacao
+25 Endereco confirmado
+28 Vermelho verde azul branco
+81 Sem confirmacao de retorno da tela
+82 Devolvendo video ao sistema
+83 Video devolvido
+90 Solicitando painel
+
+O Xenia não emula todas as respostas dos registradores. O teste de cores verifica a sequência de chamadas no emulador. A confirmação das cores e da volta ao Aurora exige um Xbox 360 físico. O segundo ensaio do Cine360 com captura.txt gravou o menu em BMP a partir do primeiro buffer do próprio app. A captura não verifica a saída HDMI.

@@ -169,8 +169,8 @@ static void launch5(int mode){
 static void ui5(void){
  U prev=0,idle27=0;display5();
 #ifndef TEST_TRANSPORT
- first26();log6("24 Menu enviado\r\n");
- prev=keys();log6("25 Controle consultado\r\n");
+ first26();log6("26 Menu enviado\r\n");
+ prev=keys();log6("26 Controle consultado\r\n");
 #endif
  for(;;){
  pause_ms(16);U k=keys(),a=k&~prev;prev=k;
