@@ -484,16 +484,22 @@ mod console {
             let Some(flip) = self.pending else {
                 return;
             };
+            let mut spins = 0u32;
             while !flip.identifier.reached_by(self.ring.completed_identifier()) {
+                crate::check_wait(&mut spins, 1);
                 processor::low_priority_hint();
             }
             let registers = GpuRegisters::get();
+            let mut spins = 0u32;
             while registers.register(SCANOUT_ADDRESS).read() != flip.address.0 {
+                crate::check_wait(&mut spins, 2);
                 processor::low_priority_hint();
             }
             // A write during the blank that latched the flip takes effect at
             // once, so waiting out that blank keeps it to one flip per refresh.
+            let mut spins = 0u32;
             while registers.register(SCANOUT_UPDATE).read() & (UPDATE_PENDING | UPDATE_TAKEN) != 0 {
+                crate::check_wait(&mut spins, 3);
                 processor::low_priority_hint();
             }
         }
@@ -562,5 +568,15 @@ mod console {
             // SAFETY: the engines are owned by this title and idle.
             unsafe { VdShutdownEngines() };
         }
+    }
+}
+
+#[cfg(target_os = "xbox360")]
+fn check_wait(spins: &mut u32, stage: u32) {
+    *spins = spins.wrapping_add(1);
+    if *spins % 65536 == 0 {
+        unsafe extern "C" { fn gpu_wait27(stage: u32, tick: u32); }
+        // SAFETY: the title provides this synchronous, integer-only callback.
+        unsafe { gpu_wait27(stage, *spins >> 16); }
     }
 }

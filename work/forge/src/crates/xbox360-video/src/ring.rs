@@ -197,7 +197,9 @@ impl Ring {
 
     /// Wait until the GPU has read every submitted dword.
     pub fn wait_idle(&self) {
+        let mut spins = 0u32;
         while self.read_pointer() != self.write {
+            crate::check_wait(&mut spins, 4);
             processor::low_priority_hint();
         }
     }
@@ -211,7 +213,9 @@ impl Ring {
         self.commit(2);
         self.wait_for_pipeline();
         self.kick();
+        let mut spins = 0u32;
         while !self.pipeline_drained() {
+            crate::check_wait(&mut spins, 5);
             processor::low_priority_hint();
         }
     }
@@ -224,7 +228,9 @@ impl Ring {
 
     /// Wait until `dwords` are free. Every committed dword must be kicked.
     fn wait_free(&mut self, dwords: u32) {
+        let mut spins = 0u32;
         while self.free() < dwords {
+            crate::check_wait(&mut spins, 6);
             self.read = self.read_pointer();
             if self.free() < dwords {
                 processor::low_priority_hint();
@@ -264,4 +270,3 @@ impl Ring {
         unsafe { VdSetSystemCommandBufferGpuIdentifierAddress(0) };
     }
 }
-
