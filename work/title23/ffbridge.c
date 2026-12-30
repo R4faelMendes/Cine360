@@ -2,6 +2,10 @@
 #include "libavutil/log.h"
 #include <string.h>
 #include "planes19.h"
+#include "libavutil/buffer.h"
+#ifdef STATS23
+unsigned allocated23,reused23;
+#endif
 static AVCodecContext *ctx9;
 static AVFrame *image9;
 static AVPacket *packet9;
@@ -31,7 +35,7 @@ int open9(void){
 int segment_start22(void){
  if(!ctx9)return open9();
  avcodec_flush_buffers(ctx9);
- av_frame_unref(image9);av_packet_unref(packet9);
+ av_frame_unref(image9);
  if(parser9)av_parser_close(parser9);
  parser9=av_parser_init(AV_CODEC_ID_H264);
  if(!parser9){close9();return 8;}
@@ -39,8 +43,21 @@ int segment_start22(void){
 }
 static int submit9(unsigned char *buf,int size,Render9 render,unsigned us,int *count){
  if(size){
+ // Never overwrite data still referenced by the decoder.
+ if(packet9->buf&&packet9->data==packet9->buf->data&&
+    packet9->buf->size>=(size_t)size+AV_INPUT_BUFFER_PADDING_SIZE&&av_buffer_is_writable(packet9->buf)){
+ packet9->size=size;
+ memset(packet9->data+size,0,AV_INPUT_BUFFER_PADDING_SIZE);
+#ifdef STATS23
+ reused23++;
+#endif
+ }else{
  av_packet_unref(packet9);
  if(av_new_packet(packet9,size)<0)return 8;
+#ifdef STATS23
+ allocated23++;
+#endif
+ }
  memcpy(packet9->data,buf,size);
  }
  if(avcodec_send_packet(ctx9,size?packet9:NULL)<0)return 8;

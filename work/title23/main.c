@@ -71,7 +71,7 @@ static void browse(int tab){
  }}
 static void log6(const char *line){
  static U end;
- const char *file="game:\\Cine360-022.txt";
+ const char *file="game:\\Cine360-023.txt";
  U h=CreateFileA(file,0x40000000,1,0,4,128,0);
  if(!h||h==0xffffffff)return;
  extern int NtWriteFile(U,U,U,U,U*,const void*,U,int64_t*);
@@ -103,7 +103,7 @@ static int graphical6(void){
  if(!sw||!sh||sw>1920||sh>1080){close_display();return 6;}
  canvas=canvas6;
  rect5(0,0,640,360,0x0057ac);
- text5(177,145,3,WHITE5,"CINE360  0.22",13);
+ text5(177,145,3,WHITE5,"CINE360  0.23",13);
  text5(177,200,2,WHITE5,"INICIANDO...",12);
  log6("27 Enviando abertura azul\r\n");
  flip();
@@ -114,7 +114,7 @@ static int graphical6(void){
 }
 void _start(void *ctx){
  (void)ctx;
- log6("01 Cine360 0.22 direto\r\n");
+ log6("01 Cine360 0.23 direto\r\n");
  pause_ms(1200);
  U held=keys();if(held&0x4000){log6("10 Biblioteca X\r\n");simple6();}
  int r=graphical6();

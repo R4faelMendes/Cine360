@@ -112,11 +112,12 @@ static int play_url6(char *url){
  return hls?hls6(url,0):m&&(!q||m<=q)?remote_movie(url):12;
 }
 #include "adapter.h"
+#include "availability23.h"
 #include "web.h"
 static int select9;
 static int provider6(int index){
  if(index<0||index>=128)return 16;
- int last=0,found=0;
+ int last=0,found=0,luluDown=0;
  if(!select9&&urls[index][0]){last=play_url6(urls[index]);if(!last)return 0;}
  for(int pass=0;pass<6;pass++)for(int i=0;i<MAX_BR17;i++){
  char *u=providers[index][i];if(!*u)break;
@@ -125,12 +126,14 @@ static int provider6(int index){
  if(!direct&&!id)continue;
  if(pass!=(direct?0:id==6?1:id==8?2:id==2?3:id>=3?4:5))continue;
  if(keys()&0x2000)return 0;
+ if(!direct&&skip23(id,select9,now())){luluDown=1;continue;}
  found++;
  if(direct){last=play_url6(u);if(!last)return 0;continue;}
- char result[512];int r=source10(u,result);event12("PT-BR source",r);
+ char result[512];int r=source10(u,result);event12("PT-BR source",r);if(id==2&&http12==521)luluDown=1;
  if(!r&&*result){if(keys()&0x2000)return 0;last=play_url6(result);if(!last)return 0;if(select9)return last;}
  else if(!last)last=r?r:12;
  }
+ if(luluDown&&(!last||last==18||last==12||last==17))return 23;
  if(!found&&!last)return 16;
  if(select9&&last==18)return 18;return last==18?12:last?last:12;
 }

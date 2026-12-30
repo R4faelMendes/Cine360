@@ -149,6 +149,7 @@ static void launch5(int mode){
  else if(mode==4){filename5();status5("Abrindo link da pasta Videos...");r=from_text6(name5);}
  else if(mode==5){status5("Reproduzindo teste local em três segmentos...");r=sample6();}
  else{status5(select9==6?"Consultando Upbolt PT-BR...":select9==1?"Consultando Vidhigh...":select9==2?"Consultando Lulustream...":"Buscando fontes PT-BR. B cancela entre tentativas.");r=provider6(ee);}
+ if(r==23){add(note,"Lulustream indisponível (521). RB tenta de novo. Y mostra fontes.");return;}
  if(r==18){num(add(note,"Servidor indisponível. HTTP "),http12);return;}
  add(note,r==16?"Sem provedor PT-BR compatível.":r==15?"Arquivo .txt não encontrado em Videos.":r==12?(select9==6?"Upbolt sem vídeo direto.":select9==1?"Vidhigh sem MP4/HLS direto.":select9==2?"Lulustream sem MP4/HLS direto.":"Sem vídeo direto. Y mostra as fontes PT-BR."):r==14?"Lista HLS ou segmento incompatível.":r==13?"Endereço HTTPS incompatível.":r==1?"Arquivo ausente na pasta Videos.":r==11?"Servidor sem suporte a leitura parcial do MP4.":r?"Não foi possível abrir o vídeo. Teste H.264 de 8 bits em SD.":"Reprodução encerrada.");
 }

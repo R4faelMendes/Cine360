@@ -51,6 +51,7 @@ static int parse10(const char *base,const char *html){
 static int fetch10(const char *url){
  memset(&web10,0,sizeof web10);char base[512];if(strlen(url)>499)return 13;add(base,url);
  int r=load6(base,2);
+ record23(source17(base),http12,now());
  if(r)return r;
  if(!len6||len6>524287)return 17;
    if(source17(base)==2&&source21((char*)block6,web10.links[0].url)){
