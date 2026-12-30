@@ -37,24 +37,6 @@ static void showSource29(int id){
  char msg[108];char *p=add(add(msg,"Abrindo "),id?provider29(id):"vídeo online");
  add(p,"...  B cancela entre tentativas.");status5(msg);
 }
-static int refresh29(void){
- busy29=1;
- status5("Consultando o catálogo online...");
- int r=request5("/desktop/1.2.2/?page=home",0);
- if(!r)r=parse_titles();
- busy29=0;note[0]=0;
- if(r){errnet(r);if(!count)tab=row=0;}
- else{
-  tab=row=detail=select9=0;
-  home30=1;page30=section30=0;memset(ready30,0,sizeof ready30);memset(like,0,sizeof like);
-  if(!entries()){tab=1;if(!entries())tab=2;}
- }
- event12("API catalog parsed",r);
-#ifndef TEST_TRANSPORT
- if(!r)trace29("Titles",(int)count);
-#endif
- display5();return r;
-}
 static void geteps(void){
  ee=en=select9=0;urls[0][0]=0;
  char dest[144];add(add(num(add(dest,"/desktop/1.2.2/?page=getEpisodes&season="),seasons[ss]),"&idItem="),id5());
@@ -67,8 +49,11 @@ static void geteps(void){
 }
 static void open5(void){
  ss=ee=sn=en=select9=0;urls[0][0]=summary[0]=note[0]=0;
- status5("Consultando detalhes...");char dest[130];add(add(dest,"/desktop/1.2.2/?page=viewItem&id="),id5());
- int r=request5(dest,0);note[0]=0;if(r){errnet(r);return;}
+ int cached=infoReady31();if(!cached)status5("Consultando detalhes...");char dest[130];add(add(dest,"/desktop/1.2.2/?page=viewItem&id="),id5());
+ int r=0;
+ if(cached){add(response,meta31);trace29("Details cache",1);}
+ else r=request5(dest,0);
+ note[0]=0;if(r){errnet(r);return;}
  details5();detail=1;if(sn)geteps();
 }
 static void changeSource29(void){
@@ -86,7 +71,12 @@ static void changeSource29(void){
  if(n==1)add(note,"Sem outra fonte identificada para este título.");
 }
 static void watch29(void){
+ resetCanvas31=1;hasVideo31=0;hits31=miss31=0;
+ firstFrame31=0;playStart31=now();
  sourceWidth30=sourceHeight30=0;http12=0;int r=provider6(ee);
+ playStart31=0;
+ if(firstFrame31)trace29("First video frame ms",firstFrame31-1);
+ trace29("Segment hits",hits31);trace29("Foreground segments",miss31);
  trace29("Video width",sourceWidth30);trace29("Video height",sourceHeight30);note[0]=0;
  event12("Playback end",r);
  if(!r){add(note,"Reprodução encerrada.");return;}
@@ -100,43 +90,47 @@ static void watch29(void){
  if(r==13){add(note,"Endereço de vídeo incompatível. Y para trocar a fonte.");return;}
  add(note,"Sem vídeo direto nesta fonte. Y para trocar a fonte.");
 }
-static void pageLoad30(int sec,int pg){
- if(!sec){refresh29();return;}
- if(pg<1||pg>9999)return;
- char dest[128];num(add(num(add(dest,"/desktop/1.2.2/?page=getItems&type="),sec),"&genre=0&sorting=3&pagination="),pg);
- busy29=1;status5("Carregando página...");
- int rc=request5(dest,0);busy29=0;note[0]=0;
- if(rc){errnet(rc);return;}
- char *q=response;int n=0;
- while(n<30&&(q=find5(q,"onclick=\"openItem("))){
- char *title=find5(q,"<h3 class=\"title\">");if(!title||!digits(q))continue;
- saveArt30(n,q,title);num(ids[n],digits(q));copy5(live[n],title,88,'<');kind[n++]=sec-1;q=title;
- }
- if(!n){add(note,"Fim da lista ou página indisponível.");return;}
- count=n;section30=sec;tab=sec-1;home30=0;row=0;page30=pg;
- memset(ready30,0,sizeof ready30);memset(like,0,sizeof like);
- trace29("Catalog page",pg);trace29("Entries",n);
-}
 static int input29(U a){
  note[0]=0;
- if(a&0x2000){if(detail){detail=select9=0;return 0;}if(!home30){refresh29();return 0;}return 1;}
+ if(a&0x2000){
+  if(refreshStep31)stopReload31();
+  else if(detail)detail=select9=0;
+  else if(pending31)cancelPage31();
+  else if(!home30)pageLoad30(0,1);
+  else add(note,"START + BACK para sair.");
+  return 0;
+ }
+ if(!detail&&pending31){
+  if(a&0x300){pageLoad30((pending31+(a&256?2:1))%3,1);return 0;}
+  if(a&0x3c000){int n=want31+(a&0x10000?-10:a&0x20000?10:a&0x8000?-1:1);pageLoad30(pending31,n<1?1:n);return 0;}
+  cancelPage31();
+ }
+ if(!detail&&(a&0x20)){
+  if(home30)reload31(4-sort31);
+  else{int order=sort31;sort31=4-sort31;pageLoad30(section30,1);if(pending31)sort31=order;}
+  return 0;
+ }
  if(!detail){
- if(!count){if(a&0x9000)refresh29();}
+ if(!count){if(a&0x9000){
+  if(!worker31&&!startNet29())worker31=launch31()==0;
+  refresh29();
+ }}
  else if(a&0x300)pageLoad30((section30+(a&256?2:1))%3,1);
- else if(a&0x1000)open5();
+ else if(a&0x1000){stopReload31();open5();}
  else if(!home30&&(a&0x3c000)){
  int delta=a&0x10000?-10:a&0x20000?10:a&0x8000?-1:1;
  pageLoad30(section30,page30+delta<1?1:page30+delta);
  }
- else if(a&0x8000)refresh29();
+ else if(a&0x8000)reload31(sort31);
  else if(a&0x4000)like[current()]^=1;
  else if(a&15){
+ stopReload31();
  if(home30&&(a&3)){tab=tab?0:1;if(!entries())tab=1-tab;row=row%5;}
  else{
  int j=row+(a&1?-5:a&2?5:a&4?-1:1);
  if(j>=0&&j<entries())row=j;
  else if(!home30)pageLoad30(section30,page30+(j<0?-1:1));
- else if(j>=entries())pageLoad30(tab+1,1);
+ else if(j>=entries())pageLoad30(tab+1,entries()==30?2:1);
  }
  if(row>=entries())row=0;
  }
@@ -162,17 +156,40 @@ static void ui5(void){
  first26();log6("26 Interface online pronta\r\n");
 #endif
  // The first flip publishes the surface. The second also submits it to XAM.
- flip();refresh29();
+ if(!startNet29()){
+  int rc=launch31();worker31=rc==0;trace29("Worker",rc);
+ }
+ refresh29();
 #ifndef TEST_TRANSPORT
 
 #ifdef CINE_API_CHECK
  probeApi29();
+ detail=0;pageLoad30(0,1);
+ input29(0x200);input29(0x4000);
+ uint64_t deadline=now()+12000000;
+ while(pending31&&now()<deadline){workMenu31();pause_ms(12);finishJob31();}
+ trace29("Async films page",page30);
+ input29(0x2000);trace29("B home",home30);
+ input29(0x20);deadline=now()+15000000;
+ while(refreshStep31&&now()<deadline){workMenu31();pause_ms(12);finishJob31();}
+ trace29("Popular order",sort31);
+ input29(0x20);deadline=now()+15000000;
+ while(refreshStep31&&now()<deadline){workMenu31();pause_ms(12);finishJob31();}
+ trace29("Release order",sort31);
+ trace29("B exit",input29(0x2000));
+ input29(0x100);input29(0x2000);
+ trace29("Cached pages",pageHits31);
+ return;
 #endif
 #ifdef CINE_STREAM_CHECK
- pageLoad30(1,500);pageLoad30(2,100);refresh29();
+ if(!syncPage31(1,500))pageLoad30(1,500);
+ if(!syncPage31(2,100))pageLoad30(2,100);
+ pageLoad30(0,1);
+ trace29("B exit",input29(0x2000));note[0]=0;
+ trace29("Default quality",quality30);
  status5("Teste HLS por HTTPS");
  unsigned before=videoFrames29;
- int rc=hls6(WEBTEST,1);
+ int rc=hls6(WEBTEST,2);trace29("Segment hits",hits31);
  event12("Probe HLS",rc);
  trace29("Decoded frames",videoFrames29-before);
  trace29("Queued audio",queued);
@@ -181,25 +198,36 @@ static void ui5(void){
 #endif
 #endif
  U prev=keys(),idle=0;
+ uint64_t t0=now(),last=t0,worst=0,repeat=t0,heldAt=0;
+ int captured=0;
  for(;;){
-  pause_ms(16);U k=keys(),a=k&~prev;prev=k;
+  pause_ms(8);
+  uint64_t t=now();
+  if(t>last&&t-last>worst)worst=t-last;
+  last=t;
+  U k=keys(),a=k&~prev;prev=k;
   if((k&0x30)==0x30)break;
-  if(!a){
-   if(!detail&&(idle<60?idle%5==0:idle%12==0)&&fetchArt30()){display5();}
-   else flip();
-   if(idle==55){
-    int decoded=0;for(int j=0;j<60;j++)if(ready30[j]>0)decoded++;
-    trace29("Posters",decoded);capture28();
-   }
-#ifndef TEST_TRANSPORT
-   if(++idle==60)log6("27 60 quadros enviados\r\n");
-#else
-   (void)idle;
-#endif
-   continue;
+  if((a&15)||!(k&15))heldAt=t+400000;
+  else if(t>=heldAt&&!detail&&!(k&~15u)){a|=k&15;heldAt=t+135000;}
+  int dirty=finishJob31();
+  if(a){
+   rest31=t;
+   if(input29(a))break;
+   prev=keys();dirty=1;
+   last=now();
   }
-  if(input29(a))break;
-  if(idle>=60)idle=61;
-  prev=keys();display5();
+  workMenu31();
+  if(dirty){display5();repeat=now();}
+  else if(t-repeat>=125000){repeat31();repeat=t;}
+  if(++idle==55){
+   trace29("55 loops ms",(int)((now()-t0)/1000));
+   trace29("Max poll gap ms",(int)(worst/1000));
+  }
+  if(!captured&&!detail&&count&&home30&&(shown31()==10||t-t0>30000000)){
+   captured=1;trace29("Posters",shown31());trace29("Poster TLS reused",reuses31);
+   trace29("Load ms",(int)((now()-t0)/1000));
+   trace29("Max poll gap with covers ms",(int)(worst/1000));capture28();
+  }
  }
+ trace29("Page cache hits",pageHits31);trace29("Downloaded posters",downloads31);
 }

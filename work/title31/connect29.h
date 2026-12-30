@@ -13,6 +13,9 @@ static void trace29(const char *step,int code){
  add(num(p,code<0?0u-(U)code:(U)code),"\r\n");log6(line);
 }
 static int startNet29(void){
+ #ifdef CINE_WORKER31
+ return 0; // The foreground has already initialized XNet and WSA.
+#else
  static U wsa[256];static int xnet,started;
  if(started)return 0;
  if(!xnet){
@@ -34,6 +37,7 @@ static int startNet29(void){
  }
  trace29("XNet state",(int)state);
  return 0;
+#endif
 }
 static int dial29(int fd,U addr[4]){
  const int on=1,timeout=8000;
@@ -84,6 +88,9 @@ static int https29(U ip){
   result=download(fd,584754+(U)(sec/86400),(U)(sec%86400),seed);
   if(result>=100)trace29("TLS",result-100);
  }
+#ifdef CINE_WORKER31
+ if(fd==coverSocket31)return result;
+#endif
  NetDll_closesocket(1,fd);
  return result;
 }

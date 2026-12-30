@@ -1,30 +1,33 @@
-# Cine360 0.30 para Xbox 360 RGH
+# Cine360 0.31 para Xbox 360 RGH
 
-Cliente online em português. A tela inicial mostra filmes e séries em duas fileiras de capas. O catálogo e os vídeos vêm de servidores externos. O Xbox acessa a rede diretamente, sem PC ligado.
+Filmes e séries online em português. A interface é desenhada em 1920 × 1080 e a seleção de qualidade começa em 1080p. A imagem exibida depende da resolução do Xbox e da faixa que o servidor oferece. Nenhum PC precisa ficar ligado.
 
-## Instalar
+## Instalação
 
-Extraia a pasta Cine360-030 em um local novo. Mantenha a 0.29 como reserva. Confira a internet e a data do Xbox, abra default.xex pelo Aurora e aguarde o catálogo. As capas chegam aos poucos. Conexões lentas podem atrasar a resposta do controle enquanto uma imagem é carregada.
+Extraia a pasta Cine360-031 em um local novo no HD ou pendrive. Guarde a 0.30 como reserva. Configure a saída do Xbox em 1080p se a TV aceitar. Confira internet, data e hora e abra default.xex no Aurora.
 
-## Navegar
+## Controles
 
-- **Início** — RB abre Filmes e LB abre Séries. As setas mudam o título. A abre os detalhes. X marca o favorito até a próxima atualização. Y atualiza.
-- **Filmes e Séries** — use as setas para navegar entre os 30 itens da página. X avança uma página e Y volta uma. RT avança dez e LT volta dez. B retorna ao início.
-- **Detalhes** — A reproduz. Y troca a fonte, X reativa a escolha automática. Cima e baixo mudam a temporada, esquerda e direita mudam o episódio. B volta.
-- **Qualidade** — LB e RB nos detalhes escolhem a preferência de 360p, 480p, 720p ou 1080p. Comece em 720p. Para testar a saída Full HD, configure o Xbox em 1080p e selecione 1080p nos detalhes. Se engasgar, volte a 720p ou 480p. A escolha funciona em playlists HLS com várias resoluções. Uma fonte única conserva a resolução original.
-- **Player** — A pausa e continua, cima ou baixo mostra a barra. Esquerda e direita ou LB e RB saltam cerca de 10 segundos. O ponto exato depende dos segmentos HLS ou quadros-chave MP4. A barra indica a resolução do vídeo recebido. B encerra.
-- **Saída** — B no início ou START e BACK no menu.
+- **B** volta ou cancela. No início, B mantém o aplicativo aberto. Para sair, aperte **START + BACK** juntos no menu.
+- **Setas** movem a seleção. Segure para repetir. **A** abre os detalhes e depois inicia o vídeo.
+- **LB / RB** mudam de seção. Na tela inicial, RB abre Filmes e LB abre Séries.
+- **BACK** alterna entre Lançamentos e Populares. Na tela inicial, **Y** consulta o catálogo novamente e **X** marca um favorito temporário.
+- **Filmes e Séries** usam páginas de até 30 títulos. X avança uma página, Y volta uma. RT e LT saltam dez páginas. O contador mostra a posição na página atual.
+- **Detalhes** — Y troca de fonte e X retorna à seleção automática. LB e RB alteram a preferência de resolução. Nas séries, cima e baixo mudam a temporada. Esquerda e direita mudam o episódio.
+- **Player** — A pausa ou continua. Cima ou baixo mostra a barra e a resolução recebida. Esquerda e direita ou LB e RB saltam cerca de dez segundos, conforme os segmentos HLS ou quadros-chave MP4. B interrompe a reprodução. Algumas requisições em andamento precisam terminar antes do cancelamento.
 
-## Catálogo e limites
+## O que mudou
 
-A consulta paginada do MegaFlix retornou 30 entradas na página 500 de filmes e 30 na página 100 de séries. Não foi feita uma contagem de títulos únicos. Uma entrada pode estar indisponível, repetida ou sem faixa em português. A resolução depende de cada fonte. A interface usa capas referenciadas pelo catálogo e hospedadas em image.tmdb.org. Este projeto é independente e não tem endosso do TMDB.
+O menu usa as primeiras páginas de lançamentos da API do MegaFlix. As capas são carregadas em segundo plano. O aplicativo mantém até 36 capas e 14 páginas na memória durante a sessão. Ao deixar um título selecionado, o app pode consultar detalhes antecipadamente. O player HLS tenta baixar o próximo segmento durante a reprodução do atual.
 
-A 0.29 reproduziu um filme online no RGH do usuário. A 0.30 foi testada no Xenia e no Windows. Full HD é experimental. Veja VALIDACAO-030.txt para resultados e limites dos testes.
+A qualidade depende das variantes disponíveis. Uma fonte que oferece somente uma resolução continua nessa resolução. Se houver perda de fluidez, escolha 720p nos detalhes. A listagem de um título não garante disponibilidade, áudio brasileiro ou Full HD.
 
 ## Diagnóstico
 
-Se o DNS do Xbox expirar ou retornar estado 1, o app tenta resolver o domínio pelo DNS público do Google via HTTPS. Se a imagem ficar preta, segure LB ao iniciar para dispensar a sobreposição do Guia. Se algo falhar, copie Cine360-030.txt antes de reiniciar, da pasta do XEX ou do cache do console. Informe título, episódio, fonte e resolução mostrada. Para uma captura opcional do menu, crie captura.txt junto ao XEX. O arquivo de saída é Cine360-030.bmp.
+Em caso de falha, copie Cine360-031.txt antes de reabrir o app. Procure o arquivo na pasta do XEX ou no cache do console. Informe título, episódio, fonte e resolução recebida. Se a tela ficar preta, segure LB ao abrir para desativar a sobreposição do Guia. Para uma captura opcional do menu, crie captura.txt ao lado do XEX. Cine360-031.bmp guarda o quadro interno em 1920 × 1080.
 
-## Código
+Se o DNS do Xbox expirar ou retornar estado 1, o aplicativo consulta o domínio via DNS público do Google sobre HTTPS. Os endereços das capas vêm do catálogo e usam image.tmdb.org. Projeto independente, sem endosso do TMDB.
 
-Veja Leia-me.txt no repositório para compilar. O pacote do console inclui as licenças. Código da versão em https://github.com/R4faelMendes/Cine360/tree/v0.30
+Resultados em VALIDACAO-031.txt e instruções de compilação em Leia-me.txt no repositório. A pasta Licencas acompanha o executável.
+
+https://github.com/R4faelMendes/Cine360/tree/v0.31

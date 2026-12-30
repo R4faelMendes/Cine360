@@ -14,7 +14,11 @@ static int render9(const Planes19 *pic,unsigned w,unsigned h,unsigned us,int *co
  if(*count==1)skipped=0;
  if(!skipped&&!paused&&*count>1&&t>=10000&&t<=50000&&now()>nextframe+t){
  U k=keys();if(k&0x2000)return 1;
- if(!(k&0x1010)){nextframe+=t;skipped=1;return 0;}
+ if(!(k&0x131f)){nextframe+=t;
+#ifdef CINE_APP31
+ if(total30)current30+=t/1000;
+#endif
+skipped=1;return 0;}
  }
  skipped=0;
 #ifdef TEST_TRANSPORT

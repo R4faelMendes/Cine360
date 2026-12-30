@@ -1,0 +1,70 @@
+Cine360 0.31 para Xbox 360 RGH
+SHA-256 do XEX distribuído
+7725B990807CE52F3B2AC1315399FB711BC6AAAA47B5CF8DEBDD6F5913AE3D6E
+
+Causa da demora
+O loop do menu 0.30 executava rede e JPEG antes de ler o controle novamente. As páginas descartavam as capas e o app enviava todos os pixels mesmo em repouso. A 0.31 isola as requisições e a decodificação JPEG em uma thread de 1 MiB de pilha, reutiliza a sessão HTTPS de capas, guarda 36 imagens e 14 páginas em RAM e reapresenta a superfície em repouso. O player HLS solicita um segmento à frente e alterna dois buffers de 12 MiB. O menu é composto em 1920x1080.
+
+Comparação no Xenia com D3D12 e controle desconectado
+Cópia da 0.30 com temporizadores no loop inicial
+NET Posters 10
+NET Max poll gap ms 1394
+NET 55 loops ms 11274
+
+0.31 distribuída com marcador de captura do menu
+21 LUT sem confirmacao
+22 Tela 1280x720
+24 Tela sem confirmacao
+25 Endereco confirmado
+NET Worker 0
+NET Listings ms 1377
+NET Home entries 60
+NET 55 loops ms 466
+NET Max poll gap ms 9
+NET Posters 10
+NET Poster TLS reused 8
+NET Load ms 5876
+NET Max poll gap with covers ms 46
+28 Captura do menu salva
+
+O maior intervalo entre consultas ao controle durante a chegada das capas caiu de 1394 ms para 46 ms nestas execuções. Não mede o atraso de um botão físico ou o tempo até o primeiro quadro de um filme. O tempo de rede varia e os catálogos eram diferentes. A leitura do menu foi feita antes da conversão para a superfície de 1280x720 do emulador.
+
+Diagnóstico -CheckApi, entradas simuladas pelo próprio XEX
+NET Opened film 1
+NET Series episodes 12
+NET HLS variants 1
+Probe first HEAD host=s013.upbolt.to HTTP=200 result=0
+NET HLS variants 1
+Probe first HEAD host=jzddkefw9oeu0.premilkyway.com HTTP=200 result=0
+NET Async films page 2
+NET B home 1
+NET Popular order 1
+NET Release order 3
+NET B exit 0
+NET Cached pages 2
+NET Worker shutdown 0
+81 Sem confirmacao de retorno da tela
+83 Video devolvido
+
+B no início devolveu zero ao loop. A saída no fim do teste foi solicitada pela rotina de diagnóstico. A confirmação de restauração da superfície anterior não chegou no emulador. A resposta HEAD verifica o servidor do primeiro segmento. Nenhum filme foi reproduzido durante esse teste.
+
+Diagnóstico -CheckStream, sinal de teste Apple BipBop por HTTPS
+NET Catalog page 500
+NET Entries 30
+NET Catalog page 100
+NET Entries 30
+NET Default quality 1080
+NET Seek segment 1
+NET Seek segment 0
+NET Segment hits 2
+Probe HLS host=devstreaming-cdn.apple.com HTTP=200 result=0
+NET Decoded frames 635
+NET Queued audio 1044561
+NET Submitted audio 1044561
+
+Dois segmentos vieram da leitura antecipada. O sinal da Apple testa o caminho de reprodução e não atesta a resolução dos vídeos do catálogo. Cada uma das duas playlists de provedores consultadas ofereceu uma única variante.
+
+Windows
+9 cenários HLS e 521 verificações passaram. Os testes cobriram seleção de qualidade, saltos, memória de vídeo, restauração, cinco modos de tela e conversão de 12 quadros H.264 sintéticos de 1080p para cada saída de 720p e 1080p. Verificador estático sem avisos.
+
+O usuário confirmou 1080p no RGH na 0.30. A 0.31 ainda requer confirmação física da imagem, desempenho, som, botões e saída para o Aurora.

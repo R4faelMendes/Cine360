@@ -34,7 +34,7 @@ typedef struct {
  unsigned w,h,pitch,physical[2],back,frames;
  VideoPtr28 page[2],commands,report;
  unsigned ringPos,owned,attached,active,changed,guide,lutReady;
- unsigned short xmap[1920];
+ unsigned short xmap[1920],xhd[1920];
 } Screen28;
 static Screen28 video28;
 static int direct28;
@@ -158,7 +158,7 @@ int start_display(void){
   s->page[i]=allocate28(bytes,0x400,&s->physical[i]);
   if(!s->page[i]){close_display();return -4;}
  }
- for(unsigned x=0;x<s->w;x++)s->xmap[x]=(unsigned short)(x*1280/s->w);
+ for(unsigned x=0;x<s->w;x++){s->xmap[x]=(unsigned short)(x*1280/s->w);s->xhd[x]=(unsigned short)(x*1920/s->w);}
  int ok=colors28();s->lutReady=(unsigned)ok;
  log6(ok?"21 LUT pronta\r\n":"21 LUT sem confirmacao\r\n");
  if(direct28)log6("31 Modo direto sem Guia\r\n");
@@ -174,10 +174,19 @@ static void tile28(Screen28 *s,VideoPtr28 dst,const unsigned *src,unsigned width
   for(unsigned x=0;x<s->pitch;x+=8){
    unsigned group=((x%32)/8)^((y&8)/4);
    VideoPtr28 slot=dst+row+(x/32)*1024+group*16;
+   if(width==s->w&&height==s->h&&x+8<=width&&y+1<height){
+    const unsigned *a=src+y*width+x,*b=a+width;
+    for(unsigned j=0;j<2;j++){
+     for(unsigned k=0;k<4;k++)slot[k]=(a[k]<<8)|255;
+     for(unsigned k=0;k<4;k++)slot[k+4]=(b[k]<<8)|255;
+     slot+=8;a+=4;b+=4;
+    }
+    continue;
+   }
    for(unsigned k=0;k<8;k++){
     unsigned off=k%4+(k/4)*8,u=0,l=0;
     if(x+k<s->w&&upper<height){
-     unsigned col=width==1920?x+k:s->xmap[x+k];
+     unsigned col=width==1920?s->xhd[x+k]:s->xmap[x+k];
      u=src[upper*width+col];
      if(lower<height)l=src[lower*width+col];
     }
@@ -188,13 +197,13 @@ static void tile28(Screen28 *s,VideoPtr28 dst,const unsigned *src,unsigned width
  }
  drain28();
 }
-void draw_display(unsigned *src,unsigned w,unsigned h){
+static void present31(unsigned *src,unsigned w,unsigned h,int reuse){
  Screen28 *s=&video28;
  if(!s->owned||!src)return;
- if((w!=1280||h!=720)&&!(w==1920&&h==1080&&s->w==1920&&s->h==1080))return;
+ if((w!=1280||h!=720)&&!(w==1920&&h==1080))return;
  unsigned addr=s->physical[s->back];
  Surface28 view={addr,s->pitch,s->pitch,s->h,addr,s->pitch};
- tile28(s,s->page[s->back],src,w,h);
+ if(!reuse)tile28(s,s->page[s->back],src,w,h);
  // Publish the first frame before issuing any system overlay work.
  int guide=0;
  if(s->frames&&s->active)guide=queue28(s,&view);
@@ -206,3 +215,13 @@ void draw_display(unsigned *src,unsigned w,unsigned h){
  if((unsigned)guide!=s->guide)log6(guide?"36 Guia ativo\r\n":"37 Tela do app\r\n");
  s->changed=1;s->guide=(unsigned)guide;s->frames++;s->back^=1;
 }
+
+void draw_display(unsigned *src,unsigned w,unsigned h){present31(src,w,h,0);}
+#ifndef SIM28
+static void repeat31(void){
+ // Keep Guide composition alive without writing either surface again.
+ if(!video28.active||!video28.frames)return;
+ video28.back^=1;
+ present31(&full30[0][0],1920,1080,1);
+}
+#endif

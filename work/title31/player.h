@@ -52,12 +52,14 @@ static void flip(void){
  draw_display(&frame[0][0],1280,720);
 }
 static U clamp8(int v){return v<0?0:v>255?255:v;}
-static unsigned long long nextframe;
+static unsigned long long nextframe,playStart31;
+static int paint31;
+static U firstFrame31;
 static U previous;
 static void showVideo30(int overlay){
- if(overlay)bar30();
+ if(playStart31&&!firstFrame31)firstFrame31=(U)((now()-playStart31)/1000)+1;
+ if(overlay){paint31=large30;bar30();paint31=0;}
  if(!large30){flip();return;}
- if(overlay)for(int y=917;y<1038;y++)for(int x=75;x<1845;x++)full30[y][x]=frame[y*2/3][x*2/3];
  draw_display(&full30[0][0],1920,1080);
 }
 static int show19(U delay){

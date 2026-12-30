@@ -56,10 +56,10 @@ static void check_size(U w,U h){
   U px=x<w&&y<h?frame[(y*720/h)*1280+x*1280/w]:0;
   assert(video28.page[0][index28(x,y,pitch)]==((px<<8)|255));
  }
- if(w==1920&&h==1080){
- static U hd[1920*1080];for(U i=0;i<w*h;i++)hd[i]=i*13;
- draw_display(hd,w,h);
- for(U y=0;y<h;y++)for(U x=0;x<w;x++)assert(video28.page[1][index28(x,y,pitch)]==((hd[y*w+x]<<8)|255));
+ {
+ static U hd[1920*1080];for(U i=0;i<1920*1080;i++)hd[i]=i*13;
+ draw_display(hd,1920,1080);
+ for(U y=0;y<h;y++)for(U x=0;x<w;x++)assert(video28.page[1][index28(x,y,pitch)]==((hd[(y*1080/h)*1920+x*1920/w]<<8)|255));
  }
  close_display();assert(!running&&!alive);
 }

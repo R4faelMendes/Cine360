@@ -41,7 +41,14 @@ retry8:
 #endif
  if(keys()&0x2000){cancelled=1;break;}
  if(!absolute6(next,l,base)){r=14;break;}
+#ifdef CINE_APP31
+ int ahead=readAhead31(next);
+ if(ahead<0){cancelled=1;break;}
+ if(!ahead){miss31++;r=fetch27(next);}else r=0;
+ if(!r&&pos30+1<n30&&(!maxseg||found+1<maxseg))queueVideo31(base,segments30[pos30+1]);
+#else
  r=fetch27(next);
+#endif
  if(r==-1){cancelled=1;break;}
  if(r)break;
  r=segment6();event12("TS decode",r);
@@ -59,6 +66,9 @@ retry8:
  }
 #ifdef CINE_HD
 finish30: total30=0;
+#ifdef CINE_APP31
+ hasVideo31=0;
+#endif
 #endif
  close9();
  if(handle){if(!r)for(int i=0;i<20&&played!=queued;i++)pause_ms(5);handle=NULL;pause_ms(20);XAudioUnregisterRenderDriverClient(h);}

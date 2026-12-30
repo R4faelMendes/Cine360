@@ -1,4 +1,5 @@
-static unsigned char block6[12582912+64];
+static unsigned char backing31[12582912+64] __attribute__((aligned(128)));
+static unsigned char *block6=backing31;
 static unsigned len6;
 #include "chunk8.h"
 static int body6(br_sslio_context *io,unsigned n){
@@ -7,7 +8,16 @@ static int body6(br_sslio_context *io,unsigned n){
  char *ch=find5(response,"transfer-encoding: chunked");int chunks=ch&&ch<=p;
  if(find5(response,"content-encoding: gzip"))return 14;
  char *l=find5(response,"content-length: ");unsigned expected=l&&l<p?digits(l):0;
- unsigned cap=sizeof block6-64;
+ unsigned cap=sizeof backing31-64;
+#ifdef CINE_WORKER31
+ if(persistent31()){
+  if(!expected||expected>600000||chunks)return 14;
+  char *closing=find5(response,"\r\nconnection: close");
+  char *transfer=find5(response,"\r\ntransfer-encoding:");
+  char *other=find5(l,"\r\ncontent-length:");
+  framed31=(!closing||closing>p)&&(!transfer||transfer>p)&&(!other||other>p);
+ }
+#endif
  if((chunks&&expected)||expected>cap)return 14;
  len6=n-(unsigned)(p-response);memcpy(block6,p,len6);
  while(len6<(expected?expected:cap)){
