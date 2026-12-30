@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "demo.h"
+
 extern int start_display(void);
 extern void draw_display(U*,U,U),close_display(void);
 extern U XamInputGetState(U,U,void*);
@@ -41,7 +41,13 @@ static unsigned long long now(void){unsigned long long t;KeQuerySystemTime(&t);r
 static U frame[360][640];
 static U clamp8(int);
 #include "scale18.h"
+#ifdef CINE_STREAM_CHECK
+static U videoFrames29;
+#endif
 static void flip(void){
+#ifdef CINE_STREAM_CHECK
+ ++videoFrames29;
+#endif
  draw_display(&frame[0][0],640,360);
 }
 static U clamp8(int v){return v<0?0:v>255?255:v;}
@@ -64,9 +70,6 @@ static int present(unsigned char *pic,U w,U h,U delay){
 }
 #include "files.h"
 extern int NtClose(U),NtQueryInformationFile(U,U*,void*,U,U),NtReadFile(U,U,U,U,U*,void*,U,int64_t*);
-static int file_read_impl(FILE *f,int64_t off,void *dst,size_t n){
- U io[2]={0};return NtReadFile((U)f,0,0,0,io,dst,n,&off)!=0||io[1]!=n;
-}
 #include "avplayer.h"
 static int play_media(Media *m){
  played=queued=paused=0;previous=keys();
@@ -78,12 +81,3 @@ static int play_media(Media *m){
  handle=0;pause_ms(20);XAudioUnregisterRenderDriverClient(h);}
  return r==7?0:r;
 }
-static int local_movie(const char *name){
- U f=CreateFileA(name,0x80000000,1,NULL,3,128,0);
- if(!f||f==0xffffffff)return 1;
- U io[2]={0};unsigned long long info[4]={0};
- int r=8;if(!NtQueryInformationFile(f,io,info,24,5)&&info[1]>0&&info[1]<0x80000000ULL){
- Media m={(FILE*)f,0,(size_t)info[1]};r=play_media(&m);}
- NtClose(f);return r;
-}
-

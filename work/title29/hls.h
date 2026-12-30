@@ -128,10 +128,12 @@ static int play_url6(char *url){
 #include "availability23.h"
 #include "web.h"
 static int select9;
+static void showSource29(int id);
+static int lastHttp29;
 static int provider6(int index){
  if(index<0||index>=128)return 16;
- int last=0,found=0,luluDown=0;
- if(!select9&&urls[index][0]){last=play_url6(urls[index]);if(!last)return 0;}
+ int last=0,found=0,luluDown=0;lastHttp29=0;
+ if(!select9&&urls[index][0]){found++;showSource29(0);last=play_url6(urls[index]);if(last==18)lastHttp29=http12;if(!last)return 0;}
  for(int pass=0;pass<7;pass++)for(int i=0;i<MAX_BR17;i++){
  char *u=providers[index][i];if(!*u)break;
  int id=source17(u),direct=supported6(u);
@@ -140,10 +142,11 @@ static int provider6(int index){
  if(pass!=(direct?0:id==6?1:id==8?2:id==9?3:id==2?4:id>=3?5:6))continue;
  if(keys()&0x2000)return 0;
  if(!direct&&skip23(id,select9,now())){luluDown=1;continue;}
- found++;
- if(direct){last=play_url6(u);if(!last)return 0;continue;}
+ found++;showSource29(id);
+ if(direct){last=play_url6(u);if(last==18)lastHttp29=http12;if(!last)return 0;continue;}
  char result[512];int r=source10(u,result);event12("PT-BR source",r);if(id==2&&http12==521)luluDown=1;
- if(!r&&*result){if(keys()&0x2000)return 0;last=play_url6(result);
+ if(r==18)lastHttp29=http12;
+ if(!r&&*result){if(keys()&0x2000)return 0;last=play_url6(result);if(last==18)lastHttp29=http12;
  if(id==9&&((!http12&&(last==7||last==8))||http12==403||http12==410)&&!(keys()&0x2000)){
  char failed[160];add(failed,host6);int offline=!http12;
  event12("Vidnest refresh",last);
@@ -156,26 +159,9 @@ static int provider6(int index){
  }
  if(luluDown&&(!last||last==18||last==12||last==17))return 23;
  if(!found&&!last)return 16;
- if(select9&&last==18)return 18;return last==18?12:last?last:12;
+ return last?last:12;
 }
-static int from_text6(char *name){
- U n=strlen(name);if(n<5)return 13;
- char filename[110],url[4096];add(filename,name);add(filename+n-4,".txt");
- U f=CreateFileA(filename,0x80000000,1,NULL,3,128,0);
- if(!f||f==0xffffffff)return 15;
- U io[2]={0};unsigned long long info[4]={0};
- int r=13;
- if(!NtQueryInformationFile(f,io,info,24,5)&&info[1]>0&&info[1]<sizeof url){
- int64_t off=0;
- if(!NtReadFile(f,0,0,0,io,url,(U)info[1],&off)&&io[1]==info[1]){
- url[io[1]]=0;char *p=url;
- if(io[1]>3&&(unsigned char)p[0]==239&&(unsigned char)p[1]==187&&(unsigned char)p[2]==191)p+=3;
- char resolved[512];if((*p=='{'||*p=='[')&&js7(p,resolved)==1)p=resolved;
- for(char *c=p;*c;c++)if(*c==13||*c==10){*c=0;break;}
- if(strlen(p)<500&&!target6(p,0)){char src[512];if(supported6(p))r=play_url6(p);else{r=source10(p,src);if(!r)r=play_url6(src);}}
- }}
- NtClose(f);return r;
-}
+#ifdef TEST_TRANSPORT
 #include "segments.h"
 static __attribute__((unused)) int probe6(void){
  int r=load6(WEBTEST,2);if(r)return r;
@@ -196,3 +182,5 @@ static int sample6(void){
  if(handle){handle=NULL;pause_ms(20);XAudioUnregisterRenderDriverClient(h);}
  return r==7?0:r;
 }
+
+#endif

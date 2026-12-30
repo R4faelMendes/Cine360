@@ -1,0 +1,69 @@
+Cine360 0.29 para Xbox 360 RGH
+SHA-256 do default.xex distribuído
+3C7817689B0D4E7F594E84C37DE01B2C067209841F4C2530C2CF1ED93C2F2650
+
+O menu da 0.28 começava na biblioteca local. O primeiro acesso online dependia de Y. Na 0.29, o menu consulta a API logo após publicar o primeiro quadro. O driver de vídeo scan28.h permanece igual. A rede configura XNet, TCP e limites de espera. O emulador devolveu estado 1 no DNS nativo. A consulta por HTTPS resolveu o domínio. O teste preserva a validação dos certificados.
+
+Xenia, D3D12, versão distribuída, captura do primeiro menu habilitada por arquivo
+00 Cine360 0.29 build 029 inicio
+01 Cine360 0.29 diagnostico
+20 Iniciando video
+20 GPU adquirida
+21 LUT sem confirmacao
+33 Fila do Guia iniciada
+22 Video iniciado
+22 Tela 1280x720
+23 Preparando tela
+24 Tela sem confirmacao
+25 Endereco confirmado
+26 Interface online pronta
+NET XNet state 4
+NET DNS 1
+NET Internet socket 0
+NET DNS HTTPS 0
+API home host=megafrixapi.com HTTP=200 result=0
+API catalog parsed host=megafrixapi.com HTTP=200 result=0
+NET Titles 60
+28 Captura do menu salva
+27 60 quadros enviados
+
+O emulador não confirmou a tabela de cores nem a tela nos passos 21 e 24. Confirmou o endereço no 25. A captura lê o quadro desenhado pelo aplicativo.
+
+Xenia, compilação de diagnóstico com -CheckApi, detalhes de filme, série e duas consultas fixas
+NET Catalog count 60
+NET Opened film 1
+API episodes parsed host=megafrixapi.com HTTP=200 result=0
+NET Series episodes 2
+Probe Upbolt
+Probe source host=s013.upbolt.to HTTP=200 result=0
+Probe master host=s013.upbolt.to HTTP=200 result=0
+Probe rendition host=s013.upbolt.to HTTP=200 result=0
+NET VOD segments 871
+Probe first HEAD host=s013.upbolt.to HTTP=200 result=0
+Probe Jodwish
+Probe source host=jzddkefw9oeu0.premilkyway.com HTTP=200 result=0
+Probe master host=jzddkefw9oeu0.premilkyway.com HTTP=200 result=0
+Probe rendition host=jzddkefw9oeu0.premilkyway.com HTTP=200 result=0
+NET VOD segments 295
+Probe first HEAD host=jzddkefw9oeu0.premilkyway.com HTTP=200 result=0
+Probe complete
+
+A requisição HEAD conferiu os cabeçalhos do primeiro segmento de cada fonte. Os testes não baixaram os filmes.
+
+Xenia, compilação de diagnóstico com -CheckStream, sinal HLS sintético da Apple
+HLS playlist host=devstreaming-cdn.apple.com HTTP=200 result=0
+TS decode host=devstreaming-cdn.apple.com HTTP=200 result=0
+Probe HLS host=devstreaming-cdn.apple.com HTTP=200 result=0
+NET Decoded frames 297
+NET Queued audio 477006
+NET Submitted audio 477006
+
+O teste usa o player do título com H.264 e AAC. As adaptações de mcrf ficam mais próximas das rotinas do decodificador para evitar uma longa análise de blocos pelo emulador.
+
+Windows
+work/test29.ps1 29 passou 9 de 9 cenários HLS, 521 verificações.
+work/video29.ps1 passou testes de vídeo, falha de alocação, fila e restauração.
+O teste com transporte simulado registrou 51 quadros ao acionar A e receber HLS sintético.
+A verificação de imports do XEX e a análise estática de homebrew passaram sem avisos.
+
+Falta testar no console físico a rede, os títulos, a faixa de áudio em PT-BR, a imagem na TV, o som e o Guia. Não há confirmação de reprodução de conteúdo do MegaFlix no emulador.

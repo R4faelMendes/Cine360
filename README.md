@@ -1,27 +1,33 @@
-# Cine360 0.28 para Xbox 360 RGH
+# Cine360 0.29 para Xbox 360 RGH
 
-## Primeiro teste
+## Instalação
 
-Extraia as duas pastas em um local novo. Mantenha a versão anterior intacta.
+1. Extraia a pasta Cine360-029 em um local novo no HD ou pendrive. Mantenha a 0.28 para poder voltar.
+2. Conecte o Xbox à internet. Confira a data e a hora do console.
+3. Abra Cine360-029/default.xex pelo Aurora. Aguarde a lista de filmes. O catálogo é carregado automaticamente.
 
-1. Abra `Cores-028/default.xex` no Aurora. O teste deve mostrar quatro barras verticais em vermelho, verde, azul e branco. Ele pede a volta ao painel após cerca de dez segundos ou ao apertar B. Não usa catálogo, rede, JavaScript, áudio nem a fila do Guia Xbox.
-2. Abra `Cine360-028/default.xex` normalmente. Espere o menu. Para sair do menu, pressione B na tela inicial ou segure START e BACK juntos.
-3. Se apenas o teste de cores funcionar, segure LB logo após iniciar o Cine360. Mantenha LB pressionado até aparecer o menu. Esse modo dispensa a fila do Guia Xbox e preserva o catálogo e o player. O Guia pode ficar invisível nesse modo. Use B para sair.
+O app usa a API do MegaFlix diretamente no console. Não exige PC ligado, chave de API, vídeos locais ou arquivo de playlist. A disponibilidade de cada título depende dos servidores externos. O catálogo pode incluir títulos sem vídeo disponível.
 
-Se a tela continuar preta, copie **Cores-028.txt** e **Cine360-028.txt** das respectivas pastas antes de repetir o teste. Informe se as barras apareceram e se o Aurora voltou. Mande os arquivos .txt gerados no console. O Leia-me contém instruções fixas.
+## Como assistir
 
-## Diagnóstico da tela
+- No catálogo, LB e RB alternam entre Filmes, Séries e Em alta. Use as setas para escolher. A abre os detalhes.
+- Nas séries, cima e baixo mudam a temporada. Esquerda e direita mudam o episódio.
+- Nos detalhes, A inicia a reprodução online. O modo automático prioriza vídeo direto, Upbolt e Jodwish entre as fontes marcadas como brasileiras. A indicação da fonte não garante o idioma do áudio.
+- Se falhar, pressione Y nos detalhes para mudar a fonte e A para tentar de novo. X reativa a seleção automática.
+- No catálogo, Y atualiza a lista. X marca um favorito até a próxima atualização. B volta ou sai. Durante as tentativas de conexão, o cancelamento com B ocorre entre requisições.
 
-O aplicativo preenche a tabela de cores, desenha na resolução do sistema e atualiza o endereço da imagem em dois conjuntos de registradores. Uma fila sem progresso desativa a composição do Guia em vez de encerrar o app. O primeiro quadro é publicado antes dos comandos do Guia. Ao sair, o título restaura a superfície anterior e devolve o vídeo ao sistema.
+## Diagnóstico
 
-A linha `21 LUT pronta` indica confirmação da tabela de cores. As linhas 24 e 25 registram a resposta do controlador de tela. A linha 27 marca 60 quadros do menu. A linha 83 indica retorno da chamada de encerramento do vídeo. A linha 90 registra o pedido de saída. Nenhuma dessas linhas prova a imagem na TV.
+Se o catálogo não carregar, confira a conexão e o relógio. Use Y para repetir. Se o DNS do Xbox ficar sem resposta ou retornar o estado 1, o app tenta resolver o domínio pelo DNS público do Google via HTTPS. A consulta DNS não inclui o endereço completo do vídeo.
 
-O log é recriado a cada execução. O app tenta a pasta do XEX e depois cache: se a primeira estiver bloqueada. Para uma captura opcional, crie um arquivo vazio chamado `captura.txt` na pasta do Cine360. Só o primeiro menu local é lido da memória do próprio app, antes de abrir a rede. O resultado é `Cine360-028.bmp`. O pacote vem com a captura desativada.
+Se a tela ficar preta, segure LB ao iniciar para testar o modo de vídeo sem a sobreposição do Guia. No menu, START e BACK juntos encerram o app.
 
-## Catálogo
+Se falhar, copie Cine360-029.txt antes de abrir novamente. Procure o arquivo na pasta do XEX e, se ela não permitir gravação, no cache do console. Informe o título, o episódio, a fonte e o erro exibido. O log é recriado a cada execução.
 
-Y na tela inicial consulta o catálogo. A abre os detalhes. Nos detalhes, A tenta as fontes do item, RB tenta Vidnest com alternativas em caso de falha, e o clique no analógico direito tenta Upbolt. Esta versão prioriza o vídeo de inicialização. A falha de conexão com o Vidnest e o áudio PT-BR continuam sem confirmação no console.
+Para capturar o menu opcionalmente, crie um arquivo vazio chamado captura.txt ao lado do XEX. A captura do primeiro catálogo é gravada como Cine360-029.bmp.
 
-## Validação
+## Testes
 
-No Xenia com Direct3D 12, o app permaneceu aberto durante 25 segundos e o emulador registrou 929 trocas de quadro. Em outro teste, a captura do primeiro quadro mostrou o menu. O Xenia não confirmou o preenchimento da tabela de cores nem a aplicação dos registradores da tela. O teste de cores registrou a devolução do vídeo e o pedido de saída. Falta verificar imagem na TV, Guia, volta ao Aurora e reprodução no RGH.
+O Xenia carregou o catálogo online e reproduziu um sinal HLS de teste. As verificações das fontes consultaram playlists e cabeçalhos de segmentos. A reprodução dos filmes e o áudio em PT-BR precisam de confirmação no RGH.
+
+Código e validação em https://github.com/R4faelMendes/Cine360/tree/v0.29

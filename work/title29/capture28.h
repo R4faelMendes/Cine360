@@ -1,11 +1,11 @@
-// Only enabled by a marker next to the XEX. Capture the first menu, before
-// network activity or input. Never read system buffers or video content.
+// Only enabled by a marker next to the XEX. Capture the first catalog screen, before
+// any selection or playback. Never read system buffers or video content.
 static void capture28(void){
  U flag=CreateFileA("game:\\captura.txt",0x80000000,1,0,3,128,0);
  if(!flag||flag==~0u)return;
  NtClose(flag);
  Screen28 *s=&video28;
- if(s->frames!=1||s->guide)return;
+ if(!s->frames||s->guide)return;
  VideoPtr28 front=s->page[s->back^1];
  static unsigned char bmp[54+640*360*3]={
   'B','M',0x36,0x8c,0x0a,0,0,0,0,0,54,0,0,0,40,0,0,0,
@@ -22,7 +22,7 @@ static void capture28(void){
    p[0]=pixel>>24;p[1]=pixel>>16;p[2]=pixel>>8;
   }
  }
- U h=output28("Cine360-028.bmp",2);
+ U h=output28("Cine360-029.bmp",2);
  if(!h||h==~0u){log6("28 Captura indisponivel\r\n");return;}
  U io[2]={0};int64_t pos=0;
  int ok=!NtWriteFile(h,0,0,0,io,bmp,sizeof bmp,&pos)&&io[1]==sizeof bmp;
