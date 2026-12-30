@@ -60,12 +60,18 @@ static int mp4_video(Media *src){
  const void *pps=MP4D_read_pps(&mp,t,0,&size);if(!pps||nal(d,pps,size,0,&count))goto end;
  r=0;
  start_sound(&snd,&mp);
+#ifdef CINE_HD
+ if(v->sample_count){unsigned z,pts,u,dur;int key;MP4D_frame_offset(&mp,t,v->sample_count-1,&z,&u,&pts,&dur,&key);total30=(U)(((uint64_t)u+dur)*1000/v->timescale);}
+#endif
  for(unsigned j=0;j<v->sample_count&&!r;j++){
  unsigned bytes,dt,pt,dur;int sync;
  int64_t offset=MP4D_frame_offset(&mp,t,j,&bytes,&dt,&pt,&dur,&sync);
  if(!bytes||bytes>2097152){r=8;break;}
  unsigned char *b=malloc(bytes);
  if(!b||media_read(offset,b,bytes,src)){free(b);r=8;break;}
+ #ifdef CINE_HD
+ current30=(U)((uint64_t)dt*1000/v->timescale);
+#endif
  sync_sound(&snd,src,&mp,((uint64_t)dt+dur)*48000/v->timescale);
  unsigned delay=(unsigned)((uint64_t)dur*1000000/v->timescale);
  last=delay;
@@ -75,6 +81,22 @@ static int mp4_video(Media *src){
  if(!len||len>bytes-i){r=8;break;}
  r=nal(d,b+i,len,delay,&count);i+=len;
  }free(b);
+#ifdef CINE_HD
+ if(r==7&&jump30&&ff){
+ int dir=jump30;jump30=0;unsigned target=dir<0?(current30>10000?current30-10000:0):current30+10000;
+ unsigned k=j;
+ while(1){
+ if(dir>0){if(k+1>=v->sample_count)break;k++;}else if(k)k--;
+ MP4D_frame_offset(&mp,t,k,&bytes,&dt,&pt,&dur,&sync);
+ unsigned stamp=(unsigned)((uint64_t)dt*1000/v->timescale);
+ if(!k||(sync&&(dir>0?stamp>=target:stamp<=target))){
+ if(segment_start22())break;
+ if(snd.dec){snd.samples=(uint64_t)stamp*48;snd.index=(unsigned)(snd.samples/1024);}
+ queued=played;nextframe=now();j=k-1;r=0;break;
+ }
+ }
+ }
+#endif
  }
 if(!r&&ff)r=decode9(NULL,0,render9,last,&count);
 end:

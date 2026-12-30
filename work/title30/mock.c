@@ -31,7 +31,7 @@ void pause_ms(int ms){}
 #include "mock.h"
 #include "remote.h"
 #include "hls.h"
-#include "ui.h"
+#include "ui29legacy.h"
 #include "jsview11.h"
 int XAudioRegisterRenderDriverClient(void *v,void **h){*h=v;return 0;}
 int XAudioUnregisterRenderDriverClient(void *v){return 0;}

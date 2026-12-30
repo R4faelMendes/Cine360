@@ -29,15 +29,37 @@ retry8:
  if(XAudioRegisterRenderDriverClient(&cb,&h)>=0)handle=h;
  memset(frame,0,sizeof frame);
  char *cur=list6;
+#ifdef CINE_HD
+ int pos30=0,n30=index30(cur);
+ if(!n30){r=14;goto finish30;}
+ jump30=0;overlay30=now()+3000000;
+ while(pos30<n30&&(!maxseg||found<maxseg)){
+ char *l=segments30[pos30];current30=starts30[pos30];
+#else
  while(*cur&&(!maxseg||found<maxseg)){
  char *l=line6(&cur);if(!*l||*l=='#')continue;
+#endif
  if(keys()&0x2000){cancelled=1;break;}
  if(!absolute6(next,l,base)){r=14;break;}
  r=fetch27(next);
  if(r==-1){cancelled=1;break;}
  if(r)break;
- r=segment6();event12("TS decode",r);if(r==7)cancelled=1;if(r)break;found++;
+ r=segment6();event12("TS decode",r);
+#ifdef CINE_HD
+ if(r==7&&jump30){
+ pos30=seekIndex30(pos30,n30,jump30);jump30=0;queued=played;r=0;
+#ifdef CINE_STREAM_CHECK
+ trace29("Seek segment",pos30);
+#endif
+ continue;
  }
+ pos30++;
+#endif
+ if(r==7)cancelled=1;if(r)break;found++;
+ }
+#ifdef CINE_HD
+finish30: total30=0;
+#endif
  close9();
  if(handle){if(!r)for(int i=0;i<20&&played!=queued;i++)pause_ms(5);handle=NULL;pause_ms(20);XAudioUnregisterRenderDriverClient(h);}
  if(cancelled)return 0;

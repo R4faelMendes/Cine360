@@ -34,7 +34,7 @@ static void probeApi29(void){
  if(!count)return;
  input29(0x1000);trace29("Opened film",detail);
  if(detail)input29(0x2000);
- input29(512);input29(0x1000);trace29("Series episodes",en);
+ input29(2);input29(0x1000);trace29("Series episodes",en);
  if(detail)input29(0x2000);
  if(!request5("/desktop/1.2.2/?page=viewItem&id=66628422",0)){
   details5();log6("Probe Upbolt\r\n");inspectHls29(6);

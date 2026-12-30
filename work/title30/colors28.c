@@ -12,15 +12,15 @@ extern U XamInputGetState(U,U,void *);
 extern void XamLoaderLaunchTitle(const char *,U);
 static void pause_ms(int ms){long long t=-10000LL*ms;KeDelayExecutionThread(0,0,&t);}
 #include "scan28.h"
-static unsigned pattern[360][640];
+static unsigned pattern[720][1280];
 void _start(void *ctx){
  (void)ctx;
  direct28=1;
  log6("00 Cores 0.28 inicio\r\n");
  if(start_display()>0){
   const unsigned colors[4]={0xff,0xff00,0xff0000,0xffffff};
-  for(U y=0;y<360;y++)for(U x=0;x<640;x++)pattern[y][x]=colors[x/160];
-  draw_display(&pattern[0][0],640,360);
+  for(U y=0;y<720;y++)for(U x=0;x<1280;x++)pattern[y][x]=colors[x/320];
+  draw_display(&pattern[0][0],1280,720);
   log6("28 Vermelho verde azul branco\r\n");
   for(int i=0;i<200;i++){
    struct {U id;W buttons;unsigned char more[26];} k={0};

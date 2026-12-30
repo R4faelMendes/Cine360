@@ -26,7 +26,7 @@ static void capture28(void);
 #include "remote.h"
 #include "hls.h"
 #include "ui.h"
-#define LOG28 "Cine360-029.txt"
+#define LOG28 "Cine360-030.txt"
 #include "log28.h"
 #include "scan28.h"
 #include "capture28.h"
@@ -42,6 +42,7 @@ static int graphical6(void){
  log6("20 Iniciando video\r\n");
  U size=start_display();
  if((int)size<=0){log6("21 Video recusado\r\n");return -(int)size;}
+ screen30=(size==(1920u<<16|1080u));
  log6("22 Video iniciado\r\n");
  char mode[64];
  char *m=num(add(mode,"22 Tela "),size>>16);add(num(add(m,"x"),size&65535u),"\r\n");log6(mode);
@@ -50,11 +51,11 @@ static int graphical6(void){
 }
 void _start(void *ctx){
  (void)ctx;
- log6("00 Cine360 0.29 build 029 inicio\r\n");
+ log6("00 Cine360 0.30 build 030 inicio\r\n");
  char session[80];add(num(add(session,"00 Sessao "), (U)(now()/1000)),"\r\n");log6(session);
  buzz26();
  U held=keys();direct28=(held&0x100)!=0;
- log6("01 Cine360 0.29 diagnostico\r\n");
+ log6("01 Cine360 0.30 diagnostico\r\n");
  int r=graphical6();
  if(r){char line[64];add(num(add(line,"26 Erro de video "),r),"\r\n");log6(line);}
  log6("90 Saida do aplicativo\r\n");

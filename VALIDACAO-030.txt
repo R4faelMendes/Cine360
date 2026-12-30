@@ -1,0 +1,37 @@
+Cine360 0.30
+SHA-256 de default.xex
+7BC6F612CF592E57E06CB06C4E18608118815676FFE73D360D3835A29D9B9BB3
+
+Na versão anterior o quadro de 640x360 limitava a definição e o seletor favorecia resoluções baixas. A versão atual usa 1280x720 para a interface e suporta saída nativa 1920x1080 na reprodução quando a tela, a preferência e o vídeo permitem.
+
+Xenia D3D12, executável distribuído, captura ativada por marcador
+21 LUT sem confirmacao
+22 Tela 1280x720
+24 Tela sem confirmacao
+25 Endereco confirmado
+API home host=megafrixapi.com HTTP=200 result=0
+NET Titles 60
+NET Posters 10
+28 Captura do menu salva
+27 60 quadros enviados
+
+A captura foi lida da memória de vídeo do app. O emulador não confirmou a tabela de cores nem a tela nas etapas 21 e 24.
+
+Xenia D3D12, executável de diagnóstico da 0.30 durante desenvolvimento, sinal sintético Apple BipBop
+NET Catalog page 500
+NET Entries 30
+NET Catalog page 100
+NET Entries 30
+NET Seek segment 1
+NET Seek segment 0
+Probe HLS host=devstreaming-cdn.apple.com HTTP=200 result=0
+NET Decoded frames 340
+NET Queued audio 551171
+NET Submitted audio 551171
+
+Os saltos foram acionados pelo teste. O sinal sintético não comprova reprodução de filmes em HD no console.
+
+Windows
+Nove cenários simulados de HLS passaram. Foram testados seleção de variantes, saltos, memória de vídeo, restauração e endereçamento de pixels em 1080p. FFmpeg decodificou 12 quadros H.264 sintéticos de 1920x1080 para cada saída de 720p e 1080p. O verificador estático de homebrew não emitiu avisos.
+
+Faltam testes da 0.30 no Xbox real, fluidez em alta resolução, áudio audível e saltos MP4 com servidores reais. A quantidade de títulos únicos e a disponibilidade de Full HD por título não foram verificadas.

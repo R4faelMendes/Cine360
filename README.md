@@ -1,33 +1,30 @@
-# Cine360 0.29 para Xbox 360 RGH
+# Cine360 0.30 para Xbox 360 RGH
 
-## Instalação
+Cliente online em português. A tela inicial mostra filmes e séries em duas fileiras de capas. O catálogo e os vídeos vêm de servidores externos. O Xbox acessa a rede diretamente, sem PC ligado.
 
-1. Extraia a pasta Cine360-029 em um local novo no HD ou pendrive. Mantenha a 0.28 para poder voltar.
-2. Conecte o Xbox à internet. Confira a data e a hora do console.
-3. Abra Cine360-029/default.xex pelo Aurora. Aguarde a lista de filmes. O catálogo é carregado automaticamente.
+## Instalar
 
-O app usa a API do MegaFlix diretamente no console. Não exige PC ligado, chave de API, vídeos locais ou arquivo de playlist. A disponibilidade de cada título depende dos servidores externos. O catálogo pode incluir títulos sem vídeo disponível.
+Extraia a pasta Cine360-030 em um local novo. Mantenha a 0.29 como reserva. Confira a internet e a data do Xbox, abra default.xex pelo Aurora e aguarde o catálogo. As capas chegam aos poucos. Conexões lentas podem atrasar a resposta do controle enquanto uma imagem é carregada.
 
-## Como assistir
+## Navegar
 
-- No catálogo, LB e RB alternam entre Filmes, Séries e Em alta. Use as setas para escolher. A abre os detalhes.
-- Nas séries, cima e baixo mudam a temporada. Esquerda e direita mudam o episódio.
-- Nos detalhes, A inicia a reprodução online. O modo automático prioriza vídeo direto, Upbolt e Jodwish entre as fontes marcadas como brasileiras. A indicação da fonte não garante o idioma do áudio.
-- Se falhar, pressione Y nos detalhes para mudar a fonte e A para tentar de novo. X reativa a seleção automática.
-- No catálogo, Y atualiza a lista. X marca um favorito até a próxima atualização. B volta ou sai. Durante as tentativas de conexão, o cancelamento com B ocorre entre requisições.
+- **Início** — RB abre Filmes e LB abre Séries. As setas mudam o título. A abre os detalhes. X marca o favorito até a próxima atualização. Y atualiza.
+- **Filmes e Séries** — use as setas para navegar entre os 30 itens da página. X avança uma página e Y volta uma. RT avança dez e LT volta dez. B retorna ao início.
+- **Detalhes** — A reproduz. Y troca a fonte, X reativa a escolha automática. Cima e baixo mudam a temporada, esquerda e direita mudam o episódio. B volta.
+- **Qualidade** — LB e RB nos detalhes escolhem a preferência de 360p, 480p, 720p ou 1080p. Comece em 720p. Para testar a saída Full HD, configure o Xbox em 1080p e selecione 1080p nos detalhes. Se engasgar, volte a 720p ou 480p. A escolha funciona em playlists HLS com várias resoluções. Uma fonte única conserva a resolução original.
+- **Player** — A pausa e continua, cima ou baixo mostra a barra. Esquerda e direita ou LB e RB saltam cerca de 10 segundos. O ponto exato depende dos segmentos HLS ou quadros-chave MP4. A barra indica a resolução do vídeo recebido. B encerra.
+- **Saída** — B no início ou START e BACK no menu.
+
+## Catálogo e limites
+
+A consulta paginada do MegaFlix retornou 30 entradas na página 500 de filmes e 30 na página 100 de séries. Não foi feita uma contagem de títulos únicos. Uma entrada pode estar indisponível, repetida ou sem faixa em português. A resolução depende de cada fonte. A interface usa capas referenciadas pelo catálogo e hospedadas em image.tmdb.org. Este projeto é independente e não tem endosso do TMDB.
+
+A 0.29 reproduziu um filme online no RGH do usuário. A 0.30 foi testada no Xenia e no Windows. Full HD é experimental. Veja VALIDACAO-030.txt para resultados e limites dos testes.
 
 ## Diagnóstico
 
-Se o catálogo não carregar, confira a conexão e o relógio. Use Y para repetir. Se o DNS do Xbox ficar sem resposta ou retornar o estado 1, o app tenta resolver o domínio pelo DNS público do Google via HTTPS. A consulta DNS não inclui o endereço completo do vídeo.
+Se o DNS do Xbox expirar ou retornar estado 1, o app tenta resolver o domínio pelo DNS público do Google via HTTPS. Se a imagem ficar preta, segure LB ao iniciar para dispensar a sobreposição do Guia. Se algo falhar, copie Cine360-030.txt antes de reiniciar, da pasta do XEX ou do cache do console. Informe título, episódio, fonte e resolução mostrada. Para uma captura opcional do menu, crie captura.txt junto ao XEX. O arquivo de saída é Cine360-030.bmp.
 
-Se a tela ficar preta, segure LB ao iniciar para testar o modo de vídeo sem a sobreposição do Guia. No menu, START e BACK juntos encerram o app.
+## Código
 
-Se falhar, copie Cine360-029.txt antes de abrir novamente. Procure o arquivo na pasta do XEX e, se ela não permitir gravação, no cache do console. Informe o título, o episódio, a fonte e o erro exibido. O log é recriado a cada execução.
-
-Para capturar o menu opcionalmente, crie um arquivo vazio chamado captura.txt ao lado do XEX. A captura do primeiro catálogo é gravada como Cine360-029.bmp.
-
-## Testes
-
-O Xenia carregou o catálogo online e reproduziu um sinal HLS de teste. As verificações das fontes consultaram playlists e cabeçalhos de segmentos. A reprodução dos filmes e o áudio em PT-BR precisam de confirmação no RGH.
-
-Código e validação em https://github.com/R4faelMendes/Cine360/tree/v0.29
+Veja Leia-me.txt no repositório para compilar. O pacote do console inclui as licenças. Código da versão em https://github.com/R4faelMendes/Cine360/tree/v0.30

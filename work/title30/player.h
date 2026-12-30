@@ -38,9 +38,10 @@ static U keys(void){struct {U id;W buttons;unsigned char state[26];} k={0};
 }
 static unsigned long long now(void){unsigned long long t;KeQuerySystemTime(&t);return t/10;}
 
-static U frame[360][640];
+static U frame[720][1280];
 static U clamp8(int);
-#include "scale18.h"
+#include "seek30.h"
+#include "render30.h"
 #ifdef CINE_STREAM_CHECK
 static U videoFrames29;
 #endif
@@ -48,22 +49,35 @@ static void flip(void){
 #ifdef CINE_STREAM_CHECK
  ++videoFrames29;
 #endif
- draw_display(&frame[0][0],640,360);
+ draw_display(&frame[0][0],1280,720);
 }
 static U clamp8(int v){return v<0?0:v>255?255:v;}
 static unsigned long long nextframe;
 static U previous;
+static void showVideo30(int overlay){
+ if(overlay)bar30();
+ if(!large30){flip();return;}
+ if(overlay)for(int y=917;y<1038;y++)for(int x=75;x<1845;x++)full30[y][x]=frame[y*2/3][x*2/3];
+ draw_display(&full30[0][0],1920,1080);
+}
 static int show19(U delay){
  if(delay<10000||delay>200000)delay=40000;
 
  do{U k=keys(),edge=k&~previous;previous=k;
+#ifdef CINE_STREAM_CHECK
+ static int probeStep30;
+ if(probeStep30==0&&videoFrames29>=25){edge=8;probeStep30++;}
+ else if(probeStep30==1&&videoFrames29>=50){edge=4;probeStep30++;}
+#endif
  if(k&0x2000)return 1;
- if(edge&0x1010){paused=!paused;nextframe=now();}
+ if(edge&0x1010){paused=!paused;nextframe=now();overlay30=now()+3000000;if(paused)showVideo30(1);}
+ if(edge&0x30c && total30){jump30=edge&0x104?-1:1;paused=0;overlay30=now()+3500000;return 1;}
+ if(edge&3)overlay30=now()+3000000;
  if(!paused&&now()>=nextframe)break;
  pause_ms(paused?15:1);
  }while(1);
  if(now()>nextframe+300000)nextframe=now();
- flip();nextframe+=delay;return 0;
+ showVideo30(now()<overlay30);nextframe+=delay;if(total30)current30+=delay/1000;return 0;
 }
 static int present(unsigned char *pic,U w,U h,U delay){
  return convert18(pic,w,h)||show19(delay);
@@ -76,7 +90,7 @@ static int play_media(Media *m){
  void *h=0;
  if(XAudioRegisterRenderDriverClient(&cb,&h)>=0)handle=h;
  memset(frame,0,sizeof frame);nextframe=now();
- int r=mp4_video(m);
+ total30=0;jump30=0;overlay30=now()+3000000;int r=mp4_video(m);total30=0;
  if(handle){if(!r)for(int i=0;i<20&&played!=queued;i++)pause_ms(5);
  handle=0;pause_ms(20);XAudioUnregisterRenderDriverClient(h);}
  return r==7?0:r;

@@ -158,7 +158,7 @@ int start_display(void){
   s->page[i]=allocate28(bytes,0x400,&s->physical[i]);
   if(!s->page[i]){close_display();return -4;}
  }
- for(unsigned x=0;x<s->w;x++)s->xmap[x]=(unsigned short)(x*640/s->w);
+ for(unsigned x=0;x<s->w;x++)s->xmap[x]=(unsigned short)(x*1280/s->w);
  int ok=colors28();s->lutReady=(unsigned)ok;
  log6(ok?"21 LUT pronta\r\n":"21 LUT sem confirmacao\r\n");
  if(direct28)log6("31 Modo direto sem Guia\r\n");
@@ -167,19 +167,19 @@ int start_display(void){
 }
 // Pairs of lines in 32x32 tiles, grouped into 16 consecutive words. Volatile
 // aligned 32-bit stores prevent compiler merging on write-combined pages.
-static void tile28(Screen28 *s,VideoPtr28 dst,const unsigned *src){
+static void tile28(Screen28 *s,VideoPtr28 dst,const unsigned *src,unsigned width,unsigned height){
  for(unsigned y=0;y<((s->h+31u)&~31u);y+=2){
-  unsigned upper=y*360/s->h,lower=(y+1)*360/s->h;
+  unsigned upper=y*height/s->h,lower=(y+1)*height/s->h;
   unsigned row=(y/32)*s->pitch*32+(y%32)*32;
   for(unsigned x=0;x<s->pitch;x+=8){
    unsigned group=((x%32)/8)^((y&8)/4);
    VideoPtr28 slot=dst+row+(x/32)*1024+group*16;
    for(unsigned k=0;k<8;k++){
     unsigned off=k%4+(k/4)*8,u=0,l=0;
-    if(x+k<s->w&&upper<360){
-     unsigned col=s->xmap[x+k];
-     u=src[upper*640+col];
-     if(lower<360)l=src[lower*640+col];
+    if(x+k<s->w&&upper<height){
+     unsigned col=width==1920?x+k:s->xmap[x+k];
+     u=src[upper*width+col];
+     if(lower<height)l=src[lower*width+col];
     }
     slot[off]=(u<<8)|255u;
     slot[off+4]=(l<<8)|255u;
@@ -190,10 +190,11 @@ static void tile28(Screen28 *s,VideoPtr28 dst,const unsigned *src){
 }
 void draw_display(unsigned *src,unsigned w,unsigned h){
  Screen28 *s=&video28;
- if(!s->owned||!src||w!=640||h!=360)return;
+ if(!s->owned||!src)return;
+ if((w!=1280||h!=720)&&!(w==1920&&h==1080&&s->w==1920&&s->h==1080))return;
  unsigned addr=s->physical[s->back];
  Surface28 view={addr,s->pitch,s->pitch,s->h,addr,s->pitch};
- tile28(s,s->page[s->back],src);
+ tile28(s,s->page[s->back],src,w,h);
  // Publish the first frame before issuing any system overlay work.
  int guide=0;
  if(s->frames&&s->active)guide=queue28(s,&view);
