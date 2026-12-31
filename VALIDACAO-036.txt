@@ -1,0 +1,25 @@
+Cine360 0.36 para Xbox 360 RGH
+
+default.xex de distribuição
+SHA-256  67310EB4793CC1E33AAAA4B77911A55AEA359EA32586E31EE27EA3D02A34FDA1
+5.173.248 bytes. XEX2, importações verificadas para 17559 / 1861. Preflight sem avisos.
+A distribuição usa somente Upbolt para reprodução. Os diagnósticos de rede, vídeo e catálogo são outros executáveis.
+
+Motivo e mudanças
+O usuário relatou travamentos generalizados e demora ao saltar cenas. Faltou o log da execução no console, então a causa no hardware continua em aberto. A 0.35 iniciava na maior resolução e retomava após saltos com dois quadros, adiantando um segmento. A 0.36 prepara até oito quadros e adianta até dois segmentos. A seleção considera atrasos da rede, tempo de decodificação, pausas e perdas de quadros. A troca exige tempos compatíveis e o próximo segmento da nova qualidade já disponível.
+
+Catálogo e rede
+Em 306 consultas de metadados, houve indicação de Upbolt em 33 filmes e 26 séries. Nos demais 247 casos não apareceu Upbolt na amostra. Para essa contagem, as séries foram verificadas só na primeira temporada. O aplicativo consulta também outras temporadas. A base de busca tem 24.240 títulos. Os 59 resultados iniciais não representam a disponibilidade do catálogo completo.
+
+No Xenia, a distribuição abriu o menu, gerou uma captura interna em 1920 × 1080 e leu 16 cartazes do cache em 580 ms. O emulador informou uma saída de 1280 × 720. O diagnóstico de catálogo listou oito episódios na série de teste. A consulta de quatro playlists do Upbolt devolveu 871, 363, 844 e 375 segmentos. Os quatro primeiros segmentos responderam HTTP 200 ao método HEAD. As quatro playlists alternativas de menor resolução tiveram tempos compatíveis. Isso testa endereços, cabeçalhos e duração. Nenhum filme comercial foi baixado ou reproduzido para validar o teste.
+
+Vídeo e áudio no Xenia com Direct3D 12
+O diagnóstico de HLS público usou o exemplo bipbop da Apple. Avanço em 72 ms e retorno em 70 ms, do comando ao primeiro quadro. Ambos usaram o cache e registraram 0 ms de espera de rede. Foram zero pausas para reabastecer a fila nos dois testes. O segundo teste entregou ao áudio os 477.030 quadros enfileirados. Esses tempos não medem um salto sem cache no Upbolt. A 0.35 iniciava a medição mais tarde, depois de encerrar a apresentação anterior.
+
+Os padrões sintéticos 1920 × 1080 a 24 fps, 1280 × 720 a 60 fps, 1728 × 720 a 24 fps e 854 × 480 a 30 fps exibiram respectivamente 96, 240, 96 e 120 quadros, sem perdas nem pausas por falta de dados. O teste 1080p30 de 12 segundos com AAC de seis canais exibiu 359 de 360 quadros e registrou um quadro perdido. O relógio médio foi 59,66 Hz. Não houve pausa por falta de quadros. O teste entregou ao áudio 577.536 quadros estéreo e registrou zero erros AAC. O teste sem áudio foi recusado como esperado.
+
+Testes locais
+Passaram nove cenários HLS simulados, validação de host, busca, visibilidade, saltos, canais de áudio, cache de segmentos e conversão de vídeo. Os testes do cache de identificadores incluem expiração, gravação indisponível e registro inválido. O teste de adaptação simula o download antecipado, subida e descida de resolução, pausa, rejeição de tempos divergentes e falha no primeiro segmento da alternativa. Em 42 filmes e 73 episódios dos dados de teste, 38 itens indicaram Upbolt em BR, dois somente em Original e 75 ficaram fora do filtro.
+
+Limites
+Sem teste no Xbox 360 físico. Faltam confirmar fluidez no RGH, saída de áudio audível, idioma real, troca de qualidade durante um filme no Upbolt, navegação sem dados em cache e comportamento do Guia. A presença de um link no catálogo não garante reprodução.
