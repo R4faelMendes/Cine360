@@ -1,24 +1,29 @@
-Cine360 0.37 • código distribuído sob GPL v2. Os componentes preservam suas licenças. As imagens de categoria e favoritos foram adaptadas do pacote XuperTV fornecido. Não foi incorporado o executável daquele app.
+Cine360 0.38 • código distribuído sob GPL v2. Os componentes preservam suas licenças. As imagens de categoria e favoritos foram adaptadas do pacote XuperTV fornecido. Não foi incorporado o executável daquele app.
 
 Compile em PowerShell a partir da pasta que contém work. Dependências externas usadas na compilação original incluem Zig 0.13.0 em work/node_modules, xex-link do Xenon Forge fc72867d5e4aeca70f003f42e5155ad1c52df8c0 em work/forge/target/debug e libgcc.a de 32 bits do GCC Xenon 16.2.0 em work/usr/local/xenon/lib/gcc/xenon/16.2.0/32 da imagem free60/libxenon.
-O linker usado nesta versão define uma pilha explícita de 1 MiB no cabeçalho. Para reproduzir a compilação, use a revisão 4111c2f7b42421665e821b2ae06074187414733e do projeto landaire/acceleration em work/acc e aplique pilha.patch na raiz desse checkout. Em work/forge6, use Cargo-linker.toml como Cargo.toml e copie os diretórios xex-link e xex-relocations da revisão indicada do Xenon Forge. Compile xex-link com o perfil debug para a pasta work/forge/target. A 0.37 abre o catálogo online. Os segmentos sintéticos locais são exclusivos dos testes de diagnóstico. As raízes TLS selecionadas em roots.h vieram de tls.rootCertificates no Node.js.
+O linker usado nesta versão define uma pilha explícita de 1 MiB no cabeçalho. Para reproduzir a compilação, use a revisão 4111c2f7b42421665e821b2ae06074187414733e do projeto landaire/acceleration em work/acc e aplique pilha.patch na raiz desse checkout. Em work/forge6, use Cargo-linker.toml como Cargo.toml e copie os diretórios xex-link e xex-relocations da revisão indicada do Xenon Forge. Compile xex-link com o perfil debug para a pasta work/forge/target. A 0.38 abre o catálogo online. Os segmentos sintéticos locais são exclusivos dos testes de diagnóstico. As raízes TLS selecionadas em roots.h vieram de tls.rootCertificates no Node.js.
 Duas fileiras de oito cartazes. Setas movem a seleção. LB/RB mudam de seção. LT/RT saltam dez títulos. A meta de 60 Hz é fixa. A abre detalhes. HLS testa até oito variantes em caso de falha antes do primeiro segmento. Adaptação em C baseada em ItemGrid (client/src/main.cpp) e seleção HLS (client/src/yt/media.hpp) do Tube360 v0.4.1, MIT, Copyright (c) 2026 Pedro Henrique Quadro. https://github.com/revive360/tube360/tree/v0.4.1
 FFmpeg 7.1.5, LGPL 2.1 ou posterior. Arquivo original incluído, mesmo SHA-256 usado em tools/build-ffmpeg-x360.sh do Tube360 v0.4.1. Apenas libavcodec e libavutil para H.264. Na versão PowerPC, arc34.ps1 habilita o paralelismo por quadro com o adaptador threads34.c. A conversão vetorial do Cine360 é compilada em vmx34.c. FFmpeg não fornece os links de vídeo. FAAD2 decodifica AAC-LC.
-Extraia work/ffmpeg-7.1.5.tar.xz em work. Copie o conteúdo de work/config9 sobre work/ffmpeg-7.1.5 mantendo subpastas. Use PowerShell 7 e Node.js. A partir da pasta acima de work, execute na ordem work/deps37.ps1, work/arc34.ps1 e work/x37.ps1. deps37.ps1 lê as definições de work/aac.ps1. O linker usa também libm.a, libc.a e libnosys.a em work/usr/local/xenon/xenon/lib/32. ppc9.js adapta mcrf para o Xenia no ELF antes de gerar work/title37/default.xex.
+Extraia work/ffmpeg-7.1.5.tar.xz em work. Copie o conteúdo de work/config9 sobre work/ffmpeg-7.1.5 mantendo subpastas. Use PowerShell 7 e Node.js. A partir da pasta acima de work, execute na ordem work/deps38.ps1, work/arc34.ps1 e work/x38.ps1. deps38.ps1 lê as definições de work/aac.ps1. O linker usa também libm.a, libc.a e libnosys.a em work/usr/local/xenon/xenon/lib/32. ppc9.js adapta mcrf para o Xenia no ELF antes de gerar work/title38/default.xex.
 
-A 0.37 resolve a página do Upbolt em C. A compilação de distribuição dispensa QuickJS e Duktape. O repositório preserva arquivos históricos de testes que não entram no executável. O build usa os cabeçalhos gerados de fontes, capas e índice. O arquivo available37.h contém somente identificadores e temporadas. Esse arquivo já está incluído. O utilitário survey37.js parte da amostra da 0.36 e de snapshot33.h. Use node work/title37/survey37.js work/results37.csv 500 para verificar metadados em pequenas etapas. Acrescente --sample para uma amostra distribuída pelo índice. Use --export para gerar o cabeçalho a partir dos resultados salvos. Não há coleta de endereços assinados ou de mídia.
+A versão 0.38 interpreta metadados em C, sem executar scripts dos provedores. O repositório contém os índices prontos para compilar. Os utilitários abaixo são opcionais e rodam no computador de desenvolvimento.
+
+- node work/title38/listings38.js work/listas38 lê páginas de catálogo do PobreFlix e as categorias públicas do NetMirror. Use uma pasta nova para atualizar os dados. Uma segunda execução na mesma pasta aproveita as páginas já recebidas.
+- node work/title38/merge38.js work/listas38 cruza as listagens com snapshot33.h e gera extra38.h. O cruzamento usa tipo e cartaz único ou título normalizado único. O app compara o ano quando a ficha fornece esse dado. Nomes iguais e traduções diferentes ainda podem causar associações incorretas ou duplicadas.
+- node work/title38/survey38.js work/br38.csv verifica o campo BR da amostra anterior do Upbolt. Repita o comando com --export para gerar available38.h após concluir as verificações. A consulta de cada série usa a temporada já conhecida.
+- Nenhum desses índices guarda endereços de reprodução temporários. O app consulta o servidor no Xbox.
 
 Verificação local com PowerShell 7
 
-- work/video37.ps1 verifica vídeo, busca, origem, áudio multicanal, cache, antecipação, adaptação de qualidade, capacidade do índice e isolamento do histórico entre dois armazenamentos simulados.
-- work/test37.ps1 37 extrai a rotina HLS para engine21.inc e executa nove cenários simulados.
-- work/hd37.ps1 usa FFmpeg, uma amostra sintética e work/pc9.a gerado por work/arc9.ps1 -pc.
+- work/video38.ps1 verifica vídeo, busca, origem, áudio multicanal, cache, antecipação, adaptação de qualidade, capacidade do índice, idioma, troca automática e isolamento do histórico entre dois armazenamentos simulados.
+- work/test38.ps1 38 extrai a rotina HLS para engine21.inc e executa nove cenários simulados.
+- work/hd38.ps1 usa FFmpeg, uma amostra sintética e work/pc9.a gerado por work/arc9.ps1 -pc.
 
 Executáveis de diagnóstico, separados da distribuição
 
-- work/x37.ps1 -CheckApi gera work/api37/default.xex para verificar catálogo e playlists. O teste consulta cabeçalhos HTTP dos segmentos sem salvar URLs temporárias. O teste de histórico usa o arquivo separado Cine360-history-test37.bin e registros de demonstração.
-- work/x37.ps1 -CheckStream gera work/stream37/default.xex com vídeo público de teste da Apple. Esse modo é exclusivo de diagnóstico e permite o domínio de teste. Verifica dois saltos e uma retomada em outro segmento.
-- work/x37.ps1 -CheckHD gera work/bench37/default.xex com padrões sintéticos de vídeo e tom AAC de teste. Inclui duas esperas artificiais para validar os contadores e a recuperação. Requer ffmpeg disponível.
-- work/x37.ps1 sem parâmetros gera work/title37/default.xex para o Xbox, com reprodução exclusiva do Upbolt.
+- work/x38.ps1 -CheckApi gera work/api38/default.xex para verificar catálogo e playlists. O teste consulta cabeçalhos HTTP dos segmentos sem salvar URLs temporárias. O teste de histórico usa o arquivo separado Cine360-history-test37.bin e registros de demonstração.
+- work/x38.ps1 -CheckStream gera work/stream38/default.xex com vídeo público de teste da Apple. Esse modo é exclusivo de diagnóstico e permite o domínio de teste. Verifica dois saltos e uma retomada em outro segmento.
+- work/x38.ps1 -CheckHD gera work/bench38/default.xex com padrões sintéticos de vídeo e tom AAC de teste. Inclui duas esperas artificiais para validar os contadores e a recuperação. Requer ffmpeg disponível.
+- work/x38.ps1 sem parâmetros gera work/title38/default.xex para o Xbox, com seleção automática de áudio em português.
 
-As medições em Xenia não substituem os testes no Xbox 360 RGH. Veja VALIDACAO-037.txt.
+As medições em Xenia não substituem os testes no Xbox 360 RGH. Veja VALIDACAO-038.txt.

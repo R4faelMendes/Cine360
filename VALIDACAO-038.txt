@@ -1,0 +1,29 @@
+Cine360 0.38 para Xbox 360 RGH
+
+Arquivo de distribuição
+default.xex de 5.906.432 bytes
+SHA-256 C708FC57A3FDFFBFAC220570411ABBF8352F1B4DA3514DC4F3C6FE8E501E05E4
+
+O que mudou
+O filtro anterior aceitava Upbolt no campo de idioma original. A nova versão só considera o campo BR. Uma falha antes do primeiro quadro permite tentar o MixDrop dublado no PobreFlix. A consulta ao NetMirror exige indicação de áudio em português e arquivo direto compatível. A troca para após o primeiro quadro ou ao cancelar.
+
+Catálogo e idioma
+- Conferi as 248 entradas da lista anterior. Em 201 havia Upbolt no campo BR, sendo 123 filmes e 78 séries. Para cada série, a consulta verificou a temporada já conhecida. As outras 47 entradas perderam a confirmação antiga. O arquivo de disponibilidade agora é Cine360-br38.bin.
+- As 323 páginas públicas consultadas no PobreFlix deram 10.297 fichas. O filtro aceitou 9.374 marcadas como dubladas ou nacionais e excluiu 923 somente legendadas. Uma amostra distribuída de 32 filmes apresentou 32 respostas com Dublado e opção MixDrop no campo de dublagem.
+- O índice do NetMirror inclui 1.265 registros das 68 páginas consultadas. O site não confirmou áudio em português nas amostras testadas. Títulos exclusivos sem essa indicação ficam ocultos. Em Xenia, o player respondeu HTTP 200 e o filtro rejeitou a resposta com o código 38.
+- O índice interno tem 26.917 entradas. Após combinar 123 registros em comum entre as opções BR, a tela inicial apresentou 7.054 filmes e 2.398 séries. O servidor pode alterar a lista. Não houve validação de todos os episódios ou de todos os links.
+- O tipo, a capa, o nome e o ano disponível ajudam a associar as fichas. Ainda podem ocorrer duplicatas e nomes iguais. Uma faixa única sem idioma identificado pode herdar a indicação BR da fonte. Não houve reconhecimento de voz ou escuta individual dos filmes.
+
+Testes no computador
+- Build PowerPC, XEX2 e importações verificadas. Preflight do xbox360-homebrew sem avisos.
+- Passaram os testes de catálogo, navegação, histórico, retomada, vídeo, conversão de áudio, cache, troca de qualidade e nove cenários HLS simulados.
+- Testes locais com dados de exemplo cobriram exclusão de áudio original, servidor dublado, troca automática, cancelamento, primeiro quadro, reconciliação de episódios, restrições de domínio, idioma de MP4, PMT e manifesto HLS.
+
+Xenia com Direct3D 12
+- Distribuição abriu o menu, indexou em 41 ms e carregou 16 cartazes em 4.188 ms. Captura interna de 1920 × 1080. O emulador apresentou uma superfície de 1280 × 720.
+- O diagnóstico de integração abriu Rauls com oito episódios. Em Sugar, localizou duas temporadas e associou os primeiros episódios de ambas aos respectivos IDs do PobreFlix. Pesquisa ARANHA em 16 ms. Histórico de teste restaurado. B na tela inicial manteve o aplicativo aberto.
+- Upbolt retornou playlists com 871 e 363 segmentos. As consultas HEAD ao primeiro segmento e aos MP4 de um filme e um episódio do MixDrop responderam HTTP 200. Os dois MP4 anunciaram suporte a intervalos de bytes. Esses testes consultaram metadados e cabeçalhos. Não reproduziram os filmes comerciais.
+- A amostra HLS pública da Apple reproduziu com áudio enviado ao emulador, dois saltos, retomada e zero pausas de reabastecimento nas duas medições. Os testes sintéticos de 1080p, 720p, formato amplo e recorte terminaram com código 0. O diagnóstico rejeitou a amostra sem áudio e se recuperou de duas esperas simuladas.
+
+Pendente no Xbox 360 físico
+Testar a versão de distribuição em RGH, incluindo idioma audível, reprodução do MixDrop e do Upbolt, fluidez, saltos, Guia Xbox e persistência do histórico. Para diagnóstico, guardar Cine360-038.txt após sair do vídeo com B e antes de reabrir o aplicativo.
