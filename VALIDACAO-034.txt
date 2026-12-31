@@ -1,0 +1,41 @@
+Cine360 0.34 para Xbox 360 RGH
+
+SHA-256 do default.xex da pasta Cine360-034
+7EFA2EE19239D10C914AB131CBC5F9E8E7505194F32F4F8815C2D849DB041578
+
+Diagnóstico
+
+Na 0.33 o seletor automático favorecia a variante mais leve e a conversão reduzia o vídeo para 640 × 360, mesmo com o menu em Full HD. A taxa do relógio incluía imagens misturadas. Não havia log de uma reprodução no RGH para identificar a causa exata das travadas.
+
+Mudanças
+
+A 0.34 dá preferência à fonte H.264 de maior resolução compatível até 1920 × 1080. A seleção para alta taxa de quadros privilegia 720p60 sobre 1080p60. O player usa o tempo dos quadros originais na grade de 60 Hz. Em HD, mantém o quadro visível entre atualizações e elimina a mistura temporal. Cada superfície compatível recebe os pixels convertidos com VMX em duas partes, sem reduzir a 360p. O FFmpeg usa até cinco threads por meio do adaptador do Cine360. Se a abertura falhar, o player tenta abrir o decodificador com uma thread.
+
+Verificações locais
+
+Build PowerPC com Zig 0.13.0. O XEX2 normal passou pela verificação de importações 17559 / 1861 e pelo preflight sem avisos. O teste simples de cores também compilou. Os testes no Windows cobriram modos de vídeo, tabela de cores, escala panorâmica, recuperação de falhas de alocação, restauração, busca, filtros, seleção de resolução e saltos. O relógio simulado passou em 648.000 intervalos. Nove cenários HLS simulados passaram. O FFmpeg de PC decodificou 12 quadros sintéticos de origem 1080p para cada uma das três conversões de teste.
+
+Xenia com Direct3D 12
+
+O executável distribuído abriu em 1280 × 720 no emulador. A captura interna do menu em 1920 × 1080 mostrou as dez capas iniciais. A carga do índice levou 59 ms. O log registrou 16.945 filmes e 7.295 séries. As capas levaram 5.227 ms e o maior intervalo de consulta ao controle durante a carga foi de 41 ms. O emulador confirmou o endereço de vídeo, sem confirmar a tabela de cores ou o sinal de aplicação da tela.
+
+O diagnóstico -CheckApi avançou até o fim de filmes e séries, ampliou um gênero de 30 para 90 resultados e encontrou 39 títulos em 25 ms na busca ARANHA. B manteve o app aberto. A preferência permaneceu em 1080.
+
+No Upbolt, a primeira entrada de filme consultada, ID 66628422, ofereceu alturas de 360, 480 e 720. O player selecionou 1728 × 720, com 871 segmentos. O primeiro episódio listado na temporada 1 da série de ID 66630038 ofereceu ainda 1080. O player selecionou 1920 × 1080, com 363 segmentos. O primeiro segmento de cada lista respondeu HTTP 200 ao pedido HEAD. A verificação consultou apenas páginas, listas e cabeçalhos. Não reproduziu esses títulos. A oferta pode mudar.
+
+O diagnóstico -CheckStream usou o sinal público de teste HLS da Apple, bipbop_4x3/gear1 em 400 × 300. A execução contínua entregou 299 quadros de origem, 718 intervalos de apresentação incluindo 656 imagens intermediárias e 477.006 amostras de áudio enviadas em 11.967 ms ativos. Não houve espera por novos quadros. No teste com dois saltos o log registrou 25.377 ms ativos, um intervalo de relógio perdido e 1.048.988 amostras enviadas. O resultado em SD não representa vídeo HD.
+
+O teste -CheckHD usou superfícies de até 1920 × 1080 forçadas exclusivamente para o diagnóstico. Os vídeos locais gerados com testsrc2 não fazem parte da distribuição. Os testes de cores e alocação retornaram zero erros e o FFmpeg confirmou cinco threads de quadro. A tabela conta quadros de origem enviados à superfície de vídeo durante quatro segundos.
+
+Formato                          Rodada 1   Rodada 2   Rodada 3
+1920 × 1080 a 24 fps              91/96      96/96      96/96
+1280 × 720 a 60 fps              239/240    240/240    240/240
+1728 × 720 a 24 fps               96/96      96/96      96/96
+
+Não houve reposição de fila nas nove amostras. A conversão VMX preservou a largura da fonte e a imagem panorâmica usou barras numa superfície de 1728 × 972. A taxa de atualização da TV não foi medida.
+
+Na quarta execução, com o diagnóstico ampliado, os três vídeos voltaram a exibir todos os quadros. A etapa adicional passou três vezes pelo mesmo segmento MPEG-TS sintético de quatro segundos em 1920 × 1080 a 30 fps com AAC silencioso de 48 kHz. O log registrou 360 quadros de origem exibidos, zero perdidos, 720 intervalos do relógio e nenhuma espera por quadros em 12.000 ms. As 577.536 amostras enfileiradas foram enviadas. Os dados estavam na memória e não medem a latência de uma conexão online.
+
+Pendente no Xbox físico
+
+O teste no emulador não confirma desempenho no RGH, a resolução física do HDMI, o sincronismo audível ou a reprodução de um filme inteiro. Ajuste o painel do Xbox para 1080p, se disponível, e pressione cima ou baixo durante o vídeo para ver a resolução da fonte. Se travar, volte com B e guarde Cine360-034.txt antes de abrir o app novamente. Informe título e minuto para comparar com os contadores de rede, decodificação e apresentação.
