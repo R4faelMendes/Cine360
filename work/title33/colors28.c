@@ -6,6 +6,7 @@ typedef unsigned U;
 typedef unsigned short W;
 #include "files.h"
 #define LOG28 "Cores-028.txt"
+static void pause_ms(int);
 #include "log28.h"
 extern void KeDelayExecutionThread(int,int,long long *);
 extern U XamInputGetState(U,U,void *);

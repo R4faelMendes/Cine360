@@ -31,9 +31,9 @@ static int variants8(char *text,const char *base){
  if(!w||!h||w>1920||h>1080)continue;}
  Mode8 m={0};if(!absolute6(m.uri,l,base))continue;
  m.rank=(avc?(prefix6(avc,"42")?12:8):0)+(find5(a,"mp4a.40.2")?4:0)+(h&&h<=360?2:h?1:0);
- if(fps&&digits(fps)>30){if(!h||h>360)continue;m.rank=0;}else m.rank++;if(w>864||h>576)m.rank=0;
+ if(fps&&digits(fps)>30){m.rank=h&&h<=360?30:0;}else m.rank++;if(w>864||h>576)m.rank=0;
  #ifdef CINE_HD
- if(h&&fps&&digits(fps)>30&&h>576)continue;
+ if(!quality30&&h)m.rank+=1200-h;
  if(quality30&&h)m.rank=(h<=quality30?3000+h:2000-h)+m.rank;
 #endif
  int light=0;

@@ -7,7 +7,7 @@ static U missed32,shown32,late32,window32,netWait32;
 static void startStats32(void){
  missed32=shown32=late32=window32=netWait32=0;autoLow32=0;
 }
-static void pace32(int late){
+static __attribute__((unused)) void pace32(int late){
  if(late){missed32++;late32++;}else shown32++;
  if(++window32==12){
   if(late32>=3)autoLow32=1;

@@ -1,72 +1,78 @@
-Cine360 0.32 • código distribuído sob GPL v2. Os componentes preservam suas licenças. As imagens de categoria e favoritos foram adaptadas do pacote XuperTV fornecido. Não foi incorporado o executável daquele app.
+Cine360 0.33 • código distribuído sob GPL v2. Os componentes preservam suas licenças. As imagens de categoria e favoritos foram adaptadas do pacote XuperTV fornecido. Não foi incorporado o executável daquele app.
 
 Compile em PowerShell a partir da pasta que contém work. Dependências externas usadas na compilação original incluem Zig 0.13.0 em work/node_modules, xex-link do Xenon Forge fc72867d5e4aeca70f003f42e5155ad1c52df8c0 em work/forge/target/debug e libgcc.a de 32 bits do GCC Xenon 16.2.0 em work/usr/local/xenon/lib/gcc/xenon/16.2.0/32 da imagem free60/libxenon.
-O linker usado nesta versão define uma pilha explícita de 1 MiB no cabeçalho. Para reproduzir a compilação, use a revisão 4111c2f7b42421665e821b2ae06074187414733e do projeto landaire/acceleration em work/acc e aplique pilha.patch na raiz desse checkout. Em work/forge6, use Cargo-linker.toml como Cargo.toml e copie os diretórios xex-link e xex-relocations da revisão indicada do Xenon Forge. Compile xex-link com o perfil debug para a pasta work/forge/target. A 0.32 abre o catálogo online. Os segmentos sintéticos locais são exclusivos dos testes em Windows. As raízes TLS selecionadas em roots.h vieram de tls.rootCertificates no Node.js.
-Duas fileiras de cinco capas. Setas movem a seleção. LB/RB mudam de seção ou qualidade. A abre detalhes. HLS testa até três variantes em caso de falha antes do primeiro segmento. Adaptação em C baseada em ItemGrid (client/src/main.cpp) e seleção HLS (client/src/yt/media.hpp) do Tube360 v0.4.1, MIT, Copyright (c) 2026 Pedro Henrique Quadro. https://github.com/revive360/tube360/tree/v0.4.1
+O linker usado nesta versão define uma pilha explícita de 1 MiB no cabeçalho. Para reproduzir a compilação, use a revisão 4111c2f7b42421665e821b2ae06074187414733e do projeto landaire/acceleration em work/acc e aplique pilha.patch na raiz desse checkout. Em work/forge6, use Cargo-linker.toml como Cargo.toml e copie os diretórios xex-link e xex-relocations da revisão indicada do Xenon Forge. Compile xex-link com o perfil debug para a pasta work/forge/target. A 0.33 abre o catálogo online. Os segmentos sintéticos locais são exclusivos dos testes em Windows. As raízes TLS selecionadas em roots.h vieram de tls.rootCertificates no Node.js.
+Duas fileiras de cinco capas. Setas movem a seleção. LB/RB mudam de seção. LT/RT saltam dez títulos. A meta de 60 Hz é fixa. A abre detalhes. HLS testa até três variantes em caso de falha antes do primeiro segmento. Adaptação em C baseada em ItemGrid (client/src/main.cpp) e seleção HLS (client/src/yt/media.hpp) do Tube360 v0.4.1, MIT, Copyright (c) 2026 Pedro Henrique Quadro. https://github.com/revive360/tube360/tree/v0.4.1
 FFmpeg 7.1.5, LGPL 2.1 ou posterior. Arquivo original incluído, mesmo SHA-256 usado em tools/build-ffmpeg-x360.sh do Tube360 v0.4.1. Apenas libavcodec e libavutil para H.264. Compilação portátil sem Altivec e sem threads. FFmpeg não fornece os links de vídeo. FAAD2 decodifica AAC-LC.
-Extraia work/ffmpeg-7.1.5.tar.xz em work. Copie o conteúdo de work/config9 sobre work/ffmpeg-7.1.5 mantendo subpastas. Use PowerShell 7 e Node.js. A partir da pasta acima de work, execute na ordem work/deps32.ps1, work/asm32.ps1, work/fix32.ps1, work/arc9.ps1, work/classic11.ps1, work/inline32.ps1 e work/x32.ps1. deps32.ps1 lê as definições de work/aac.ps1. O linker usa também libm.a, libc.a e libnosys.a em work/usr/local/xenon/xenon/lib/32. ppc9.js adapta mcrf para o Xenia no ELF antes de gerar work/title32/default.xex. resolve.inc é o texto de resolve.js serializado por JSON.stringify. Duktape 2.7.0 incluído.
-Teste legado da interface 0.29 em Windows com work/arc9.ps1 -pc, work/classic11.ps1 -pc e work/mm32.ps1. Usa rede real para teste HLS Apple e catálogo. MP4 remoto e troca de variante usam dados sintéticos.
+Extraia work/ffmpeg-7.1.5.tar.xz em work. Copie o conteúdo de work/config9 sobre work/ffmpeg-7.1.5 mantendo subpastas. Use PowerShell 7 e Node.js. A partir da pasta acima de work, execute na ordem work/deps33.ps1, work/asm33.ps1, work/fix33.ps1, work/arc9.ps1, work/classic11.ps1, work/inline33.ps1 e work/x33.ps1. deps33.ps1 lê as definições de work/aac.ps1. O linker usa também libm.a, libc.a e libnosys.a em work/usr/local/xenon/xenon/lib/32. ppc9.js adapta mcrf para o Xenia no ELF antes de gerar work/title33/default.xex. resolve.inc é o texto de resolve.js serializado por JSON.stringify. Duktape 2.7.0 incluído.
+Teste legado da interface 0.29 em Windows com work/arc9.ps1 -pc, work/classic11.ps1 -pc e work/mm33.ps1. Usa rede real para teste HLS Apple e catálogo. MP4 remoto e troca de variante usam dados sintéticos.
 
 
-QuickJS 2025-09-13 adaptado para PowerPC sem atomics, despacho direto e NaN boxing. A biblioteca classic11.a fornece os módulos auxiliares. inline32.ps1 compila quickjs.c separadamente em js.o. O extrator usa Duktape. A interface não expõe o teste antigo do navegador com QuickJS. Os arquivos .inc correspondentes usam JSON.stringify.
+QuickJS 2025-09-13 adaptado para PowerPC sem atomics, despacho direto e NaN boxing. A biblioteca classic11.a fornece os módulos auxiliares. inline33.ps1 compila quickjs.c separadamente em js.o. O extrator usa Duktape. A interface não expõe o teste antigo do navegador com QuickJS. Os arquivos .inc correspondentes usam JSON.stringify.
 
 A antiga integração experimental está em bridge13.h e media13.h. O arquivo dom13.js contém a implementação de apis13.js. Modifique dom13.js e gere dom13.inc com JSON.stringify.
 
 
-work/basic24.ps1 gera o teste mínimo. node work/title32/check.js testa o extrator.
+work/basic24.ps1 gera o teste mínimo. node work/title33/check.js testa o extrator.
 
-A raiz Starfield G2 foi incluída na versão 0.16. work/upbolt32.ps1 valida a playlist com BearSSL no Windows. Para testar o decodificador após gerar pc9.a, execute na raiz do projeto com o Zig 0.13.0 e ffmpeg no PATH.
+A raiz Starfield G2 foi incluída na versão 0.16. work/upbolt33.ps1 valida a playlist com BearSSL no Windows. Para testar o decodificador após gerar pc9.a, execute na raiz do projeto com o Zig 0.13.0 e ffmpeg no PATH.
 ffmpeg -f lavfi -i testsrc2=size=848x480:rate=24 -frames:v 12 -c:v libx264 -pix_fmt yuv420p -f h264 work/test16.264
-zig cc -O2 -UNDEBUG -Wall -Wextra "-I$pwd/work/ffmpeg-7.1.5" work/title32/verify16.c work/title32/ffbridge.c work/pc9.a -lbcrypt -o work/verify16.exe
+zig cc -O2 -UNDEBUG -Wall -Wextra "-I$pwd/work/ffmpeg-7.1.5" work/title33/verify16.c work/title33/ffbridge.c work/pc9.a -lbcrypt -o work/verify16.exe
 ./work/verify16.exe
 
 
-Teste de escala no PC com zig cc -O2 -Wall -Wextra -Werror work/title32/test18.c -o work/test18.exe e execução de work/test18.exe.
+Teste de escala no PC com zig cc -O2 -Wall -Wextra -Werror work/title33/test18.c -o work/test18.exe e execução de work/test18.exe.
 
-Teste de quadros após gerar pc9.a e test16.264 com zig cc -O2 -Wall -Wextra -Werror "-I$pwd/work/ffmpeg-7.1.5" work/title32/test19.c work/title32/ffbridge.c work/pc9.a -lbcrypt -o work/test19.exe e execução de work/test19.exe.
+Teste de quadros após gerar pc9.a e test16.264 com zig cc -O2 -Wall -Wextra -Werror "-I$pwd/work/ffmpeg-7.1.5" work/title33/test19.c work/title33/ffbridge.c work/pc9.a -lbcrypt -o work/test19.exe e execução de work/test19.exe.
 
 Teste sintético de temporização e áudio com FFmpeg e Zig no PATH
 foreach($r in 24,30,60){ffmpeg -loglevel error -f lavfi -i "testsrc2=size=864x360:rate=$r" -frames:v 48 -c:v libx264 -bf 3 -x264-params b-adapt=0 -pix_fmt yuv420p -f mpegts "work/test20-$r.ts"}
-zig cc -O2 -Wall -Wextra -Werror work/title32/test20.c -o work/test20.exe
+zig cc -O2 -Wall -Wextra -Werror work/title33/test20.c -o work/test20.exe
 ./work/test20.exe work/test20-24.ts work/test20-30.ts work/test20-60.ts
 
-Teste de falhas simuladas com ./work/test32.ps1 32
-Teste de playlist com ./work/https32.ps1 e ./work/https32.exe 'https://megafrixapi.com/desktop/1.2.2/?page=getEpisodes&season=2&idItem=19735'
+Teste de falhas simuladas com ./work/test33.ps1 33
+Teste de playlist com ./work/https33.ps1 e ./work/https33.exe 'https://megafrixapi.com/desktop/1.2.2/?page=getEpisodes&season=2&idItem=19735'
 Teste de 720p com pc9.a conforme as etapas anteriores
 ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=24 -frames:v 12 -c:v libx264 -profile:v high -pix_fmt yuv420p -f h264 work/test21.264
-zig cc -O2 -DSTATS23 -Wall -Wextra -Werror "-I$pwd/work/ffmpeg-7.1.5" work/title32/video23.c work/title32/ffbridge.c work/pc9.a -lbcrypt -o work/video23.exe
+zig cc -O2 -DSTATS23 -Wall -Wextra -Werror "-I$pwd/work/ffmpeg-7.1.5" work/title33/video23.c work/title33/ffbridge.c work/pc9.a -lbcrypt -o work/video23.exe
 ./work/video23.exe
 
 
 
 
-Teste do cache de DNS com zig cc -O2 -Wall -Wextra -Werror work/title32/dns25.c -o work/dns25.exe e execução de work/dns25.exe.
+Teste do cache de DNS com zig cc -O2 -Wall -Wextra -Werror work/title33/dns25.c -o work/dns25.exe e execução de work/dns25.exe.
 
-Vídeo da versão 0.32
+Vídeo da versão 0.33
 
-O build do título usa work/title32/scan28.h em C. O driver Rust de versões anteriores permanece no histórico da árvore de trabalho e não participa da ligação do XEX da 0.32. O linker xex-link continua necessário. A rotina de apresentação segue as medições públicas do XSDK, revisão 6fc921789543ca47eb869419dfef9fac35912999, e o formato de fila e textura do Xenon Forge. Veja Licencas/XSDK-MIT.txt e Licencas/Xenon-Forge-MIT.txt.
+O build do título usa work/title33/scan28.h em C. O driver Rust de versões anteriores permanece no histórico da árvore de trabalho e não participa da ligação do XEX da 0.33. O linker xex-link continua necessário. A rotina de apresentação segue as medições públicas do XSDK, revisão 6fc921789543ca47eb869419dfef9fac35912999, e o formato de fila e textura do Xenon Forge. Veja Licencas/XSDK-MIT.txt e Licencas/Xenon-Forge-MIT.txt.
 https://github.com/xenosworks/xsdk/blob/6fc921789543ca47eb869419dfef9fac35912999/docs/HARDWARE.md
 https://github.com/xenosworks/xsdk/blob/6fc921789543ca47eb869419dfef9fac35912999/src/display.c
 
-O teste independente usa work/cores32.ps1 e gera work/cores28/default.xex. Não precisa das bibliotecas do player. work/video32.ps1 executa testes simulados da tabela de cores, do endereçamento dos pixels, da alternância de superfícies e da limpeza em caso de erro. Para o preflight use o script da skill xbox360-homebrew sobre work/title32 e cada XEX.
+O teste independente usa work/cores33.ps1 e gera work/cores28/default.xex. Não precisa das bibliotecas do player. work/video33.ps1 executa testes simulados da tabela de cores, do endereçamento dos pixels, da alternância de superfícies e da limpeza em caso de erro. Para o preflight use o script da skill xbox360-homebrew sobre work/title33 e cada XEX.
 
 A skill xbox360-dev-loop de brooklynDev, revisão d57df0970cc31ae31e7b8a7e436824fd2d7dd968, orientou a identificação do build, a separação das cópias de teste e a leitura do quadro enviado. Não foi incorporado serviço de controle remoto ao app. O teste no Xenia usa --gpu=d3d12 --hid=null --mount_cache=true. A instalação física e o teste do HDMI são independentes.
 https://github.com/brooklynDev/xbox360-dev-loop/tree/d57df0970cc31ae31e7b8a7e436824fd2d7dd968
 
-Na 0.32, work/x32.ps1 sem argumentos gera a versão para o console. cr29.js expande cópias de registradores de condição do título e ppc9.js mantém as adaptações do FFmpeg próximas de cada função.
-Para diagnóstico no Xenia, work/x32.ps1 -CheckApi gera work/api32/default.xex e verifica catálogo, episódios, playlists e HEAD do primeiro segmento. work/x32.ps1 -CheckStream gera work/stream32/default.xex e reproduz um sinal sintético HLS online. Esses testes não integram o executável distribuído.
+Na 0.33, work/x33.ps1 sem argumentos gera a versão para o console. cr29.js expande cópias de registradores de condição do título e ppc9.js mantém as adaptações do FFmpeg próximas de cada função.
+Para diagnóstico no Xenia, work/x33.ps1 -CheckApi gera work/api33/default.xex e verifica catálogo, episódios, playlists e HEAD do primeiro segmento. work/x33.ps1 -CheckStream gera work/stream33/default.xex e reproduz um sinal sintético HLS online. Esses testes não integram o executável distribuído.
 Referências da rede
 https://github.com/xenosworks/xsdk/blob/6fc921789543ca47eb869419dfef9fac35912999/src/socket.c
 https://developers.google.com/speed/public-dns/docs/doh/json
 
-Na 0.32 o caminho de vídeo usa render30.h. A interface usa Manrope (SIL OFL 1.1, Manrope-OFL.txt) em um atlas de glifos de 8 bits por tamanho, e stb_image para JPEG (licença no fim do arquivo). As capas são consultadas em tempo de execução. O teste HD usa work/hd32.ps1 após gerar pc9.a, com FFmpeg no PATH. video32.ps1 inclui o teste de seleção de qualidade e saltos. A opção -CheckStream visita as páginas 500 e 100 e simula ida e volta no sinal HLS. A simulação antiga do Windows em mm32.ps1 usa ui29legacy.h.
+Na 0.33 o caminho de vídeo usa render30.h. A interface usa Manrope (SIL OFL 1.1, Manrope-OFL.txt) em um atlas de glifos de 8 bits por tamanho, e stb_image para JPEG (licença no fim do arquivo). As capas são consultadas em tempo de execução. O teste HD usa work/hd33.ps1 após gerar pc9.a, com FFmpeg no PATH. video33.ps1 inclui o teste de seleção de qualidade e saltos. A opção -CheckStream simula ida e volta no sinal HLS e mede apresentações por segundo. A simulação antiga do Windows em mm33.ps1 usa ui29legacy.h.
 
-Na 0.32, x32.ps1 compila main.c e io31.c separadamente para isolar o estado de rede das duas threads. O teste -CheckApi também verifica paginação assíncrona, categorias, busca, filtro Upbolt, B e desligamento da thread. -CheckStream testa dois segmentos completos do sinal HLS, dois saltos e mais um segmento no modo leve. A compilação normal não faz essas simulações. No Xenia o log da versão distribuída mede o intervalo máximo de leitura do controle durante a carga inicial. A captura opcional usa o quadro do menu antes da conversão para a resolução da tela.
+Na 0.33, x33.ps1 compila main.c e io31.c separadamente para isolar o estado de rede das duas threads. O teste -CheckApi também verifica índice completo, categorias, busca, filtro Upbolt, B e desligamento da thread. -CheckStream testa dois segmentos completos do sinal HLS, dois saltos e mais um segmento contínuo. A compilação normal não faz essas simulações. No Xenia o log da versão distribuída mede o intervalo máximo de leitura do controle durante a carga inicial. A captura opcional usa o quadro do menu antes da conversão para a resolução da tela.
 Referências de implementação
 https://github.com/revive360/tube360/blob/main/client/src/main.cpp
 https://github.com/xenosworks/xsdk/blob/6fc921789543ca47eb869419dfef9fac35912999/src/thread.c
 
 
-Alterações da versão 0.32
+Alterações da versão 0.33
 O gerador opcional font32.js recebe um arquivo Manrope.ttf e o destino type32.h. Use Node com @napi-rs/canvas. A compilação normal já contém o atlas em type32.h.
-A configuração reversível da área de exibição e a escala 8.24 seguem o exemplo XSDK em src/display.c, licença MIT. O modo direto com LB preserva a configuração anterior. A seleção de saída depende de VdQueryVideoMode e do registrador de área visível. O teste video32.ps1 cobre a restauração, filtros de fonte, busca e controles. A lista inicial em seeds32.h contém apenas metadados de catálogo.
+A configuração reversível da área de exibição e a escala 8.24 seguem o exemplo XSDK em src/display.c, licença MIT. O modo direto com LB preserva a configuração anterior. A seleção de saída depende de VdQueryVideoMode e do registrador de área visível. O teste video33.ps1 cobre a restauração, filtros de fonte, busca e controles. A lista inicial em seeds32.h contém apenas metadados de catálogo.
+
+Catálogo
+O snapshot33.h incluído basta para compilar. Para atualizar o índice, execute node work/title33/index33.js work/listings33 usando Node 24 e uma pasta de cache nova. Reutilizar a pasta permite retomar uma exportação interrompida. A exportação usa apenas as listagens públicas de filmes e séries. O gerador elimina IDs repetidos e não grava links de reprodução. O limite de memória reservado é de 32.768 títulos. Rode work/video33.ps1 para conferir navegação e contagem antes de compilar.
+
+Reprodução
+O relógio de movie33.h usa o tempo absoluto de cada apresentação a 60 Hz. A fila guarda doze quadros RGB de 640 × 360. A rotina de exibição usa uma thread com pilha de 1 MiB. A thread principal decodifica, outra cuida de rede e capas. No modo de vídeo compatível, tileBlend33 mistura os quadros diretamente na superfície de destino. A barra precisa de uma cópia de trabalho separada. O teste portátil cobre 648.000 intervalos de relógio, cores, cortes, mistura e endereçamento de pixels.

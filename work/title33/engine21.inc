@@ -25,6 +25,9 @@ retry8:
  if(!find5(list6,"#EXT-X-ENDLIST")||find5(list6,"#EXT-X-KEY")||find5(list6,"#EXT-X-MAP")||find5(list6,"#EXT-X-BYTERANGE"))r=14;
  }else if(!r)r=14;
  if(r)goto next8;
+#ifdef CINE_APP31
+ buffering33=1;adoptHls33=1;
+#endif
  played=queued=paused=0;previous=keys();void *h=NULL;
  if(XAudioRegisterRenderDriverClient(&cb,&h)>=0)handle=h;
  memset(frame,0,sizeof frame);
@@ -55,14 +58,13 @@ retry8:
  if(r)break;
 #ifdef CINE_APP31
  uint64_t decodeStart32=now();
- U startDraw32=shown32,startMiss32=missed32;
+ U startDecode33=decoded33;
 #endif
  r=segment6();event12("TS decode",r);
 #ifdef CINE_APP31
  if(!found||found%30==0){
   trace29("Segment elapsed ms",(U)((now()-decodeStart32)/1000));
-  trace29("Segment draw",shown32-startDraw32);
-  trace29("Segment late",missed32-startMiss32);
+  trace29("Segment decoded",decoded33-startDecode33);
   trace29("Segment wait total ms",netWait32);
   trace29("Converted width",low32?640:large30?1920:1280);
  }
@@ -80,9 +82,11 @@ retry8:
  if(r==7)cancelled=1;if(r)break;found++;
  }
 #ifdef CINE_HD
-finish30: total30=0;
+finish30:
 #ifdef CINE_APP31
- hasVideo31=0;
+ stopMovie33(!cancelled&&!r);adoptHls33=0;total30=0;hasVideo31=0;
+#else
+ total30=0;
 #endif
 #endif
  close9();

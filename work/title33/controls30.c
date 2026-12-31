@@ -17,7 +17,7 @@ static char *line6(char **p){
 }
 #include "tube8.h"
 int main(void){
- assert(quality30==1080);
+ assert(quality30==0);
  char vod[]="#EXTM3U\n#EXTINF:6.2,\na\n#EXTINF:5.02,\nb\n#EXTINF:9.0,\nc\n";
  assert(index30(vod)==3&&total30==20220);
  current30=2000;assert(seekIndex30(0,3,1)==2);

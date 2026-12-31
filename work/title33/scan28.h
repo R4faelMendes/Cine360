@@ -254,6 +254,30 @@ static void tile28(Screen28 *s,VideoPtr28 dst,const unsigned *src,unsigned width
  }
  drain28();
 }
+#ifndef CINE_APP31
+typedef unsigned U;
+#include "cadence33.h"
+#endif
+static unsigned *second33;
+static unsigned weight33;
+static void tileBlend33(VideoPtr28 dst,const unsigned *left,const unsigned *right,unsigned weight){
+ for(unsigned y=0;y<360;y+=2){
+  unsigned row=(y/32)*640*32+(y%32)*32;
+  for(unsigned x=0;x<640;x+=8){
+   unsigned group=((x%32)/8)^((y&8)/4);
+   VideoPtr28 slot=dst+row+(x/32)*1024+group*16;
+   for(unsigned i=0;i<8;i+=4){
+    unsigned off=y*640+x+i;
+    for(unsigned k=0;k<4;k++)slot[k]=(blend33(left[off+k],right[off+k],weight)<<8)|255;
+    off+=640;
+    for(unsigned k=0;k<4;k++)slot[k+4]=(blend33(left[off+k],right[off+k],weight)<<8)|255;
+    slot+=8;
+   }
+  }
+ }
+ // Only 360 of the 384 allocated lines are scanned out.
+ drain28();
+}
 static void present31(unsigned *src,unsigned w,unsigned h,int reuse){
  Screen28 *s=&video28;
  if(!s->owned||!src)return;
@@ -267,7 +291,10 @@ static void present31(unsigned *src,unsigned w,unsigned h,int reuse){
  }
  unsigned addr=s->physical[s->back];
  Surface28 view={addr,s->pitch,s->pitch,s->h,addr,s->pitch};
- if(!reuse)tile28(s,s->page[s->back],src,w,h);
+ if(!reuse){
+  if(second33&&w==640&&s->w==640&&s->h==360)tileBlend33(s->page[s->back],src,second33,weight33);
+  else tile28(s,s->page[s->back],src,w,h);
+ }
  // Publish the first frame before issuing any system overlay work.
  int guide=0;
  if(s->frames&&s->active)guide=queue28(s,&view);
@@ -282,6 +309,18 @@ static void present31(unsigned *src,unsigned w,unsigned h,int reuse){
 }
 
 void draw_display(unsigned *src,unsigned w,unsigned h){present31(src,w,h,0);}
+#ifndef CINE_APP31
+static unsigned canvas33[360][640];
+#endif
+static __attribute__((unused)) void compositeDisplay33(unsigned *a,unsigned *b,unsigned mix){
+ if(!mix){draw_display(a,640,360);return;}
+ if(video28.scalable){
+  second33=b;weight33=mix;draw_display(a,640,360);second33=NULL;
+ }else{
+  compose33(&canvas33[0][0],a,b,mix);
+  draw_display(&canvas33[0][0],640,360);
+ }
+}
 #ifndef SIM28
 static void repeat31(void){
  // Keep Guide composition alive without writing either surface again.

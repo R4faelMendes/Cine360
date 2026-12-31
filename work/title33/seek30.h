@@ -1,5 +1,5 @@
 #define CINE_HD 1
-static U total30,current30,quality30=1080,starts30[8193];
+static U total30,current30,quality30=0,starts30[8193];
 static int jump30;
 static uint64_t overlay30;
 static char *segments30[8192];

@@ -1,4 +1,4 @@
-static int tab,row,detail,ss,ee,like[60],busy29;
+static int tab,row,detail,ss,ee,busy29;
 static char note[128];
 static const char *provider29(int id){
  static const char *const names[]={"Automático","Vidhigh","Lulustream","Vidara","Playmate","UPNS","Upbolt","Filemoon","Jodwish","Vidnest"};
@@ -10,13 +10,7 @@ static int request5(char *endpoint,int posting){
  return r;
 }
 #include "filter32.h"
-static int entries(void){
- int n=0;for(U i=0;i<count;i++)if(visible32(i)&&kind[i]==(U)tab)n++;return n;
-}
-static int current(void){
- int n=0;for(U i=0;i<count;i++)if(visible32(i)&&kind[i]==(U)tab&&n++==row)return i;
- return 0;
-}
+#include "library33.h"
 static const char *title5(int i){return live[i];}
 static const char *id5(void){return ids[current()];}
 #include "menu30.h"
@@ -73,8 +67,7 @@ static void open5(void){
   int up=up32(0);
   if(up||strstr(response,"data-more="))remember32(current(),up?1:-1);
   if(only32&&!up){
-   if(row>=entries())row=0;
-   if(home30&&!entries())tab=1-tab;
+   rebuild33(1);
    add(note,"Upbolt PT-BR indisponível para este filme. BACK mostra todas as fontes.");return;
   }
   if(up)select9=6;
@@ -97,8 +90,8 @@ static void changeSource29(void){
 }
 static void watch29(void){
  if(only32&&!up32(ee)){add(note,"Sem Upbolt PT-BR neste item.");return;}
- startStats32();
- trace29("Quality request (0=light)",quality30);
+ startStats32();clearStats33();
+ trace29("Target Hz",60);
  resetCanvas31=1;hasVideo31=0;hits31=miss31=0;
  firstFrame31=0;playStart31=now();
  sourceWidth30=sourceHeight30=0;http12=0;int r=provider6(ee);
@@ -106,7 +99,7 @@ static void watch29(void){
  if(firstFrame31)trace29("First video frame ms",firstFrame31-1);
  trace29("Segment hits",hits31);trace29("Foreground segments",miss31);
  trace29("Segment wait ms",netWait32);trace29("Frames rendered",shown32);trace29("Late frames skipped",missed32);
- trace29("Adaptive light",autoLow32);
+ report33();
  trace29("Video width",sourceWidth30);trace29("Video height",sourceHeight30);note[0]=0;
  event12("Playback end",r);
  if(!r){add(note,"Reprodução encerrada.");return;}
@@ -131,14 +124,14 @@ static int inputPanel32(U a){
  }
  if(panel32==2){
   if(a&0x300)section32=3-section32;
-  if(a&0x1000){panel32=0;load32(section32,1,genres32[key32].id*10+3);}
+  if(a&0x1000){panel32=0;openList33(section32,genres32[key32].id*10+3);}
   return 0;
  }
  unsigned len=strlen(query32);
  if(a&0x4000){if(len)query32[len-1]=0;}
  else if((a&0x10)||((a&0x1000)&&key32==36)){
   if(!len){add(note,"Digite o título para pesquisar.");return 0;}
-  add(submitted32,query32);panel32=0;load32(3,1,--searchIndex32);
+  add(title32,query32);panel32=0;openList33(3,3);
  }else if(len<30&&((a&0x1000)||((a&0x8000)&&len&&query32[len-1]!=' '))){
   query32[len]=(a&0x8000)?' ':keys32[key32];query32[len+1]=0;
  }
@@ -148,66 +141,52 @@ static int input29(U a){
  note[0]=0;
  if(panel32)return inputPanel32(a);
  if(a&0x2000){
-  if(refreshStep31)stopReload31();
-  else if(detail)detail=select9=0;
-  else if(pending31)cancelPage31();
-  else if(!home30)pageLoad30(0,1);
+  if(detail)detail=select9=0;
+  else if(!home30)openList33(0,3);
   else add(note,"START + BACK para sair.");
   return 0;
  }
  if(!detail){
-  if(!count){
-   if(a&0x9010){if(!worker31&&!startNet29())worker31=launch31()==0;refresh29();}
-   return 0;
-  }
   if(a&0x300){
-   int sec=pending31?pending31:section30;
-   pageLoad30(((sec==3?0:sec)+(a&256?2:1))%3,1);return 0;
+   int sec=section30==3?0:section30;
+   openList33((sec+(a&256?2:1))%3,3);return 0;
   }
   if(a&0x30000){
-   int sec=pending31?pending31:section30;
-   if(sec==3){add(note,"X para refinar a pesquisa.");return 0;}
-   int pg=pending31?want31:page30;
-   int order=pending31?sorting31:sort31;
-   if(!sec){sec=tab+1;pg=0;}
-   pg+=a&0x10000?-1:1;
-   load32(sec,pg<1?1:pg,order);return 0;
+   int n=entries();
+   if(n){row+=a&0x10000?-10:10;if(row<0)row=0;if(row>=n)row=n-1;}
+   return 0;
   }
-  if(pending31&&(a&0x1000))return 0;
-  if(pending31)cancelPage31();
-  stopReload31();
   if(a&0x20){
-   only32=!only32;row=0;
-   if(home30&&!entries())tab=1-tab;
-   add(note,only32?"Só Upbolt PT-BR":"Todas as fontes. Upbolt tem prioridade.");return 0;
+   only32=!only32;++epoch31;season32=0;row=0;
+   rebuild33(0);add(note,only32?"Só Upbolt PT-BR":"Todas as fontes. Upbolt tem prioridade.");return 0;
   }
-  if(a&0x10){memset(seen32,0,sizeof seen32);reload31(3);return 0;}
+  if(a&0x10){
+   if(!worker31&&!startNet29())worker31=launch31()==0;
+   for(U i=0;i<count;i++)if(have32[i]<0)have32[i]=0;
+   infoId31[0]=wantedInfo31[0]=0;refresh29();return 0;
+  }
   if(a&0xc000){
    panel32=a&0x4000?1:2;key32=panel32==1?0:type32(sort31);
    section32=tab==1?2:1;return 0;
   }
   if(a&0x1000){
    if(entries())open5();
-   else add(note,checks32()?"Conferindo Upbolt...":"Nenhum Upbolt nesta página. RT avança ou BACK mostra todas as fontes.");
+   else add(note,only32?"Nenhum Upbolt confirmado. BACK mostra todas as fontes.":"Sem resultados disponíveis.");
   }else if(a&15){
    if(home30&&(a&3)){tab=1-tab;if(!entries())tab=1-tab;row%=5;}
    else{
     int j=row+(a&1?-5:a&2?5:a&4?-1:1);
     if(j>=0&&j<entries())row=j;
-    else if(!home30&&section30!=3)pageLoad30(section30,page30+(j<0?-1:1));
-    else if(home30&&j>=entries())pageLoad30(tab+1,1);
+    else if(entries()&&j>=entries())row=entries()-1;
+    else if(j<0)row=0;
    }
    if(row>=entries())row=0;
   }
- }else if(a&0x300){
-  const U modes[]={0,360,480,720,1080};int i=0;while(i<4&&modes[i]!=quality30)i++;
-  quality30=modes[(i+(a&256?4:1))%5];
  }else if(sn&&(a&3)){
   ss=(ss+(a&1?sn-1:1))%sn;geteps();
  }else if(en&&(a&12)){
   ee=(ee+(a&4?en-1:1))%en;select9=up32(ee)?6:0;
- }else if(a&0x4000)quality30=quality30?0:1080;
- else if(sn&&!en){if(a&0x1000)geteps();}
+ }else if(sn&&!en){if(a&0x1000)geteps();}
  else if(a&0x8000){
   if(only32)add(note,"Filtro Upbolt. B e depois BACK libera outras fontes.");
   else changeSource29();
@@ -231,51 +210,44 @@ static void ui5(void){
 
 #ifdef CINE_API_CHECK
  probeApi29();
- detail=0;pageLoad30(0,1);
- input29(0x200);input29(0x20);input29(0x20000);
- uint64_t deadline=now()+14000000;
- while(pending31&&now()<deadline){workMenu31();pause_ms(12);finishJob31();}
- trace29("Async films page",page30);
+ detail=0;openList33(0,3);
+ input29(0x200);
+ for(int j=0;j<7;j++)input29(0x20000);
+ trace29("Film beyond sixty",row);display5();
+ row=entries()-1;trace29("Last film id",digits(id5()));display5();
+ input29(0x200);row=entries()-1;trace29("Last series id",digits(id5()));display5();
  input29(0x2000);trace29("B home",home30);
  input29(0x8000);input29(8);display5();input29(0x1000);
+ uint64_t deadline=now()+14000000;
+ while(genrePage33==1&&now()<deadline){workMenu31();pause_ms(12);finishJob31();}
+ trace29("Genre",sort31/10);trace29("Genre entries",entries());
  deadline=now()+12000000;
- while(pending31&&now()<deadline){workMenu31();pause_ms(12);finishJob31();}
- trace29("Genre",sort31/10);
+ while(genrePage33&&entries()<90&&now()<deadline){workMenu31();pause_ms(12);finishJob31();}
+ trace29("Genre continuous",entries());
  input29(0x4000);
  for(const char *c="ARANHA";*c;c++){key32=*c-'A';input29(0x1000);}
- display5();input29(0x10);deadline=now()+14000000;
- while(pending31&&now()<deadline){workMenu31();pause_ms(12);finishJob31();}
- trace29("Search",section30);trace29("Search results",count);
+ display5();uint64_t tsearch=now();input29(0x10);
+ trace29("Search ms",(int)((now()-tsearch)/1000));trace29("Search results",entries());
  input29(0x20);trace29("Search filtered",entries());
- deadline=now()+8000000;
- int left32=checks32();
- while(checks32()>left32-3&&now()<deadline){workMenu31();pause_ms(12);finishJob31();}
- trace29("Checks completed",left32-checks32());
+ deadline=now()+10000000;
+ int left32=remaining33();
+ while(remaining33()>left32-3&&now()<deadline){workMenu31();pause_ms(12);finishJob31();}
+ trace29("Checks completed",left32-remaining33());
  input29(0x2000);input29(0x1000);trace29("Default provider",select9);
- input29(0x4000);trace29("Light mode",quality30==0);
+ input29(0x4000);input29(256);trace29("Fixed playback",quality30==0);
  input29(0x2000);trace29("B exit",input29(0x2000));
- input29(0x100);input29(0x2000);
- trace29("Cached pages",pageHits31);
  return;
 #endif
 #ifdef CINE_STREAM_CHECK
- if(!syncPage31(1,500))pageLoad30(1,500);
- if(!syncPage31(2,100))pageLoad30(2,100);
- pageLoad30(0,1);
- trace29("B exit",input29(0x2000));note[0]=0;
- trace29("Default quality",quality30);
+ trace29("Target Hz",60);
  status5("Teste HLS por HTTPS");
- unsigned before=videoFrames29;
- startStats32();int rc=hls6(WEBTEST,2);trace29("Frames skipped",missed32);trace29("Wait ms",netWait32);trace29("Segment hits",hits31);
- event12("Probe HLS",rc);
- trace29("Decoded frames",videoFrames29-before);
- trace29("Queued audio",queued);
- trace29("Submitted audio",played);
- quality30=0;startStats32();before=videoFrames29;
- rc=hls6(WEBTEST,1);event12("Light HLS",rc);
- trace29("Light frames",videoFrames29-before);trace29("Light skipped",missed32);
- trace29("Light audio",played);trace29("Light queued",queued);
- quality30=1080;
+ startStats32();clearStats33();
+ int rc=hls6(WEBTEST,2);trace29("Frames skipped",missed32);trace29("Wait ms",netWait32);trace29("Segment hits",hits31);
+ event12("Probe HLS",rc);report33();
+ trace29("Queued audio",queued);trace29("Submitted audio",played);
+ startStats32();clearStats33();
+ rc=hls6(WEBTEST,1);event12("Steady HLS",rc);report33();
+ trace29("Steady queued",queued);trace29("Steady played",played);
  display5();
 #endif
 #endif
@@ -311,5 +283,5 @@ static void ui5(void){
    trace29("Max poll gap with covers ms",(int)(worst/1000));capture28();
   }
  }
- trace29("Page cache hits",pageHits31);trace29("Downloaded posters",downloads31);
+ trace29("Index size",count);trace29("Downloaded posters",downloads31);
 }

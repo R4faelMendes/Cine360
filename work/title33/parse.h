@@ -1,6 +1,11 @@
-static char live[60][88],ids[60][12],summary[480],episodes[128][84],urls[128][512];
-static unsigned count,kind[60],seasons[32],sn,epnum[128],en;
-static char art30[60][64];
+#ifdef CINE_APP31
+#define CAP33 32768
+#else
+#define CAP33 60
+#endif
+static char live[CAP33][128],ids[CAP33][12],summary[480],episodes[128][84],urls[128][512];
+static unsigned count,kind[CAP33],seasons[32],sn,epnum[128],en;
+static char art30[CAP33][64];
 static void readArt31(char *art,char *q,char *end){
  art[0]=0;
  char *p=find5(q,"image.tmdb.org/t/p/");
@@ -10,7 +15,7 @@ static void readArt31(char *art,char *q,char *end){
  for(char *k=p+1;k<ext;k++)if(!((*k>='0'&&*k<='9')||(*k>='a'&&*k<='z')||(*k>='A'&&*k<='Z')||*k=='-'||*k=='_'))return;
  memcpy(art,p,ext+4-p);art[ext+4-p]=0;
 }
-static int parse_titles(void){
+static __attribute__((unused)) int parse_titles(void){
  count=0;char *p=response;
  while(count<60&&(p=find5(p,"class=\"layout-title\">"))){
  while(*p&&*p<=32)p++;

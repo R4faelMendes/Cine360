@@ -55,7 +55,11 @@ static int mp4_video(Media *src){
  int size=0;const unsigned char *sps=MP4D_read_sps(&mp,t,0,&size);
  if(!sps||size<2)goto end;
  if(sps[1]==66&&src->data){d=h264bsdAlloc();if(!d||h264bsdInit(d,1))goto end;}
- else{if(open9())goto end;ff=1;}
+ else{if(open9())goto end;ff=1;
+#ifdef CINE_APP31
+ lightDecode32(1);
+#endif
+ }
  if(nal(d,sps,size,0,&count))goto end;
  const void *pps=MP4D_read_pps(&mp,t,0,&size);if(!pps||nal(d,pps,size,0,&count))goto end;
  r=0;
@@ -92,7 +96,11 @@ static int mp4_video(Media *src){
  if(!k||(sync&&(dir>0?stamp>=target:stamp<=target))){
  if(segment_start22())break;
  if(snd.dec){snd.samples=(uint64_t)stamp*48;snd.index=(unsigned)(snd.samples/1024);}
- queued=played;nextframe=now();j=k-1;r=0;break;
+ queued=played;
+#ifndef CINE_APP31
+ nextframe=now();
+#endif
+ j=k-1;r=0;break;
  }
  }
  }

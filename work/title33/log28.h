@@ -15,7 +15,7 @@ static U output28(const char *file,U mode){
 
 // Each run gets a new file. Close every line so a later crash leaves a trace.
 // A write-only file cannot always be queried for its length on this target.
-static void log6(const char *line){
+static void writeLine33(const char *line){
  static U written;
  extern int DbgPrint(const char *,...);
  const char *p=line;while(*p&&*p!=37)p++;if(!*p)DbgPrint(line);
@@ -27,4 +27,10 @@ static void log6(const char *line){
  if(!NtWriteFile(h,0,0,0,io,line,size,&off)&&io[1]==size)written+=size;
  else DbgPrint("Cine360 log write failed");
  NtClose(h);
+}
+// The display thread can report a Guide failure while an HTTP event is written.
+static void log6(const char *line){
+ static unsigned lock;
+ while(__atomic_exchange_n(&lock,1,__ATOMIC_ACQUIRE))pause_ms(1);
+ writeLine33(line);__atomic_store_n(&lock,0,__ATOMIC_RELEASE);
 }

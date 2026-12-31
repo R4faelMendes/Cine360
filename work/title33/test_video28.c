@@ -77,6 +77,13 @@ int main(void){
  draw_display(frame,640,360);
  assert(regs28[0x1964]&&regs28[VIEW28]==(640<<16|360)&&regs28[0x196d]==0x555555);
  assert(regs28[PITCH28]==640&&video28.page[1][index28(58,48,640)]==((frame[48*640+58]<<8)|255));
+ static U second[640*360];
+ for(int j=0;j<640*360;j++)second[j]=j*73u;
+ compositeDisplay33(frame,second,107);
+ for(int j=0;j<640*360;j++){
+  unsigned px=blend33(frame[j],second[j],107);
+  assert(video28.page[0][index28(j%640,j/640,640)]==((px<<8)|255));
+ }
  draw_display(screen,1920,1080);assert(!regs28[0x1964]&&regs28[PITCH28]==1920);
  close_display();assert(regs28[0x1965]==17&&regs28[VIEW28]==(640<<16|480)&&!alive);
  allocations=0;fail_at=2;assert(start_display()==(640<<16|480));close_display();assert(!alive);

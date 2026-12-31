@@ -1,0 +1,36 @@
+Cine360 0.33 para Xbox 360 RGH
+SHA-256 do default.xex distribuído
+94313EE38B5A5E944C58976BF1B0C8A4C66475B7482F4299810BBC70894DABC0
+
+Diagnóstico e mudanças
+
+A versão 0.32 aguardava a apresentação antes de seguir com a decodificação. Também reiniciava o relógio de vídeo em cada segmento HLS. A entrega dos quadros variava com o trabalho do decodificador e da rede. A causa exata do engasgo no console não foi medida. Não havia log do RGH nem perfil de acesso físico configurado.
+
+A 0.33 separa decodificação, apresentação e trabalho de rede. O player prepara seis quadros antes da primeira apresentação, usa uma fila de até doze e programa os instantes de exibição em uma grade fixa de 60 Hz. O vídeo usa uma área de 640 × 360 para reduzir o trabalho da CPU. Para fontes abaixo de 60 fps, a mistura temporal de quadros pode produzir rastros. A taxa de apresentação conta essas imagens intermediárias. A indicação de 60 Hz no player não mede a saída HDMI.
+
+O catálogo anterior usava vetores de 60 itens. O novo índice inclui 24.240 IDs distintos de 565 páginas de filmes e 244 de séries. A primeira resposta vazia de cada seção encerrou a coleta. O índice representa as listagens disponíveis na exportação. Ele guarda apenas metadados. A consulta de gêneros acrescenta automaticamente os resultados da API. As referências de capa estavam ausentes em 41 itens. O limite de memória do índice é 32.768 títulos.
+
+Verificações locais
+
+- Build PowerPC com Zig, avisos tratados como erros. XEX2, importações 17559 / 1861 e preflight sem avisos.
+- Teste de acesso único aos 24.240 itens, deduplicação, navegação até o último índice, filtros, busca com acentos, fila da GPU, mudança de resolução e restauração.
+- Teste de 648.000 intervalos de apresentação em três horas de relógio simulado. Mistura de cores e posições dos 230.400 pixels da área de vídeo verificadas no simulador do driver.
+- Nove cenários HLS simulados aprovados. FFmpeg de PC decodificou os 12 quadros H.264 sintéticos de 1920 × 1080 para cada conversão de teste. O modo distribuído mantém a área de vídeo leve.
+
+Xenia com Direct3D 12
+
+O XEX distribuído carregou o índice em 44 ms. Foram 16.945 filmes e 7.295 séries. As dez capas iniciais apareceram na captura interna de 1920 × 1080. A carga das capas levou 5.506 ms e o intervalo máximo entre consultas ao controle foi 40 ms durante essa etapa. A superfície do Xenia foi de 1280 × 720. O emulador não confirmou a LUT nem o sinal de aplicação, mas confirmou o endereço de vídeo.
+
+O diagnóstico -CheckApi avançou até a posição 70 e os últimos IDs de filme e série, 66627023 e 19158. Ação passou de 30 para 90 resultados sem novo comando. A busca ARANHA percorreu o índice em 22 ms e retornou 39 títulos. O filtro Upbolt, B, o bloqueio do ajuste de qualidade e o encerramento da thread foram verificados.
+
+No Upbolt, o diagnóstico consultou as listas de reprodução de um filme e um episódio. O filme de ID 66628422 apresentou três variantes e 871 segmentos na selecionada. A série de ID 66630038 apresentou quatro variantes e 363 segmentos na selecionada. O primeiro segmento de cada lista respondeu HTTP 200 a HEAD. A disponibilidade pode mudar. O teste não reproduziu esses títulos nem verificou as faixas de áudio.
+
+O diagnóstico -CheckStream reproduziu o sinal público HLS bipbop_4x3/gear1 da Apple. Os números a seguir medem apresentações pelo software durante o intervalo ativo e incluem imagens intermediárias. O intervalo exclui o carregamento inicial, pausas e reposição da fila.
+
+- Xenia sem compilação concorrente, trecho contínuo de 11.967 ms. 299 quadros entregues pelo decodificador, 714 apresentações, 652 imagens intermediárias, quatro intervalos perdidos, média de 59,66 fps. 477.006 amostras de áudio enfileiradas e enviadas. Nenhuma reposição da fila.
+- Mesma execução, teste com dois saltos e 25.377 ms ativos. 1.523 apresentações, um intervalo perdido e média calculada de 60,01 fps. A contagem inclui o primeiro quadro de cada trecho. 1.048.988 amostras enfileiradas e enviadas. Nenhuma reposição da fila.
+- Com compilação e testes concorrentes no PC, o trecho contínuo caiu para 55,89 fps e o teste com saltos para 55,20 fps. Nenhuma reposição da fila nesses dois testes.
+
+Pendente no Xbox físico
+
+A meta de 60 fps fica fixa. O desempenho real do RGH, o sincronismo de áudio, a reprodução longa no Upbolt e a aparência do movimento na TV ainda precisam de teste. Se ocorrer engasgo, volte com B e guarde Cine360-033.txt antes da próxima abertura. O arquivo registra quadros de origem, apresentações, perdas, tempo ativo, reposições e espera de rede.

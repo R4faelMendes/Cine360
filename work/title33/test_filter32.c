@@ -18,7 +18,7 @@ static int prefix6(const char *s,const char *p){return !strncmp(s,p,strlen(p));}
 #include "provider.h"
 #include "filter32.h"
 int main(void){
- char url[180];
+ char url[180];only32=1;
  assert(type32(283)==1&&type32(107653)==20&&type32(-3)==0);
  add(submitted32,"HOMEM ARANHA 3");searchURL32(url);
  assert(!strcmp(url,"/desktop/1.2.2/?page=searchItem&title=homem%20aranha%203"));
