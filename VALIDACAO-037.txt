@@ -1,0 +1,29 @@
+Cine360 0.37 para Xbox 360 RGH
+
+default.xex de distribuição
+SHA-256  209A7863125B418010B9FCDE18DE236EEF05F0688B4620A218510E4C49A855A2
+5.222.400 bytes. Cabeçalho XEX2, importações verificadas para 17559 / 1861. Preflight sem avisos.
+No Xenia com Direct3D 12, o XEX abriu o menu, leu o índice em 37 ms e mostrou 16 cartazes do cache em 561 ms. A captura interna é 1920 × 1080. O emulador informou saída física de 1280 × 720.
+
+Catálogo
+A seleção inicial subiu de 59 para 248 títulos com indicação de Upbolt, sendo 146 filmes e 102 séries. Foram 189 acréscimos em 2.100 novas consultas de metadados. Para a amostra inicial das séries, a consulta considerou a primeira temporada. O aplicativo também procura episódios em outras temporadas durante a navegação. O índice de pesquisa tem 24.240 nomes. Cada série conta uma vez. A presença de um link nos metadados não garante disponibilidade, idioma ou qualidade de reprodução. A meta de 20 mil títulos com Upbolt não foi atingida.
+
+O teste de catálogo no Xenia registrou quatro playlists do Upbolt com 871, 363, 844 e 375 segmentos. O primeiro segmento de cada lista respondeu HTTP 200 ao método HEAD. Quatro alternativas de qualidade inferior apresentaram tempos compatíveis. O teste não reproduziu filmes comerciais. A simulação de 20 mil resultados no PC exercitou somente a capacidade do índice e não foi usada para criar títulos na distribuição.
+
+Pausas e saltos
+A versão anterior interrompia o relógio assim que sobrava um quadro, mesmo se ainda houvesse tempo para exibi-lo. A nova versão espera o vencimento da imagem. A fila de dados pode adiantar três segmentos ou quatro quando são curtos, dentro do limite de memória. O app monitora o tempo dos downloads e tenta reduzir a qualidade quando o recebimento se aproxima da duração dos trechos. Se faltar material para exibir, o log separa espera com download em primeiro plano e tempo de preparação do vídeo.
+
+Em um teste com duas esperas artificiais entre segmentos, o Xenia registrou 561 ms de fila vazia durante a espera de rede e 643 ms durante a preparação do vídeo. O player voltou a exibir o vídeo depois das duas pausas. O teste identifica em que etapa faltou material. Ele não distingue a conexão doméstica de uma falha do servidor.
+
+No HLS público de diagnóstico bipbop da Apple, a prévia surgiu em 44 ms no avanço e 32 ms na volta. O movimento voltou em 71 ms e 59 ms, com zero pausas para reabastecer. Os dois saltos usaram trechos em memória e não medem a espera por material ainda sem download.
+
+O primeiro teste de retomada no segundo segmento falhou com TS decode result=8, mesmo com HTTP 200. Agora o player pode inicializar o decodificador a partir do trecho de abertura sem reproduzir sua imagem e seu som. A nova tentativa registrou Initial segment 1, Resume decoder init 0 e Steady HLS result=0. A posição exibida chegou a 21.376 ms e o áudio entregou 477.030 quadros estéreo. A retomada começa no limite do segmento ou quadro-chave, podendo repetir alguns segundos.
+
+Vídeo e som sintéticos
+No teste com 1080p30 e AAC de seis canais, os 360 quadros foram exibidos. O áudio entregou 577.536 quadros estéreo sem erro AAC. Os padrões de teste de 1080p24, 1728 × 720 a 24 fps e 854 × 480 a 30 fps exibiram todos os quadros. O teste de 720p60 exibiu 237 de 240 quadros. Esses testes foram feitos no emulador.
+
+Histórico
+O diagnóstico de catálogo gravou filmes e episódios de demonstração em arquivo separado. O Xenia utilizou o cache e registrou History round trip 1 e History B home 1. Os testes de PC confirmaram separação entre dois armazenamentos simulados, ordem, limite de 2.048 registros, controle por episódio, conclusão, armazenamento sem escrita e recuperação após corromper a cópia mais recente. O pacote não inclui dados de histórico. A distribuição tenta primeiro o HD interno e usa o cache do console como alternativa.
+
+Demais testes e limites
+Passaram os nove cenários HLS simulados, os testes de cache, filtros de origem, busca, salto, pressão de rede e AAC. Sem teste no RGH físico ou log de uma trava real no console. Permanecem sem confirmação o armazenamento no HD interno real, o Guia, o áudio audível, a retomada remota em MP4, o tempo de salto sem cache e o desempenho de um filme completo pelo Upbolt. Para investigar uma pausa real, volte com B e copie Cine360-037.txt antes de reabrir o app.
