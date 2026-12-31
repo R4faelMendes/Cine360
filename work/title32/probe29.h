@@ -12,6 +12,8 @@ static void inspectHls29(int id){
  if(r||!prefix6((char*)block6,"#EXTM3U"))return;
  add(playlist,primary);
  if(find5((char*)block6,"#EXT-X-STREAM-INF:")){
+  char *size32=find5((char*)block6,"RESOLUTION=");
+  if(size32){char *h=find5(size32,"x");if(h)trace29("First listed height",digits(h));}
   int n=variants8((char*)block6,primary);
   trace29("HLS variants",n);if(!n)return;
   add(playlist,modes8[0].uri);
@@ -34,13 +36,13 @@ static void probeApi29(void){
  if(!count)return;
  input29(0x1000);trace29("Opened film",detail);
  if(detail)input29(0x2000);
- input29(2);input29(0x1000);trace29("Series episodes",en);
+ input29(2);input29(0x1000);trace29("Series episodes",en);trace29("Series source",select9);
  if(detail)input29(0x2000);
  if(!request5("/desktop/1.2.2/?page=viewItem&id=66628422",0)){
   details5();log6("Probe Upbolt\r\n");inspectHls29(6);
  }
- if(!request5("/desktop/1.2.2/?page=getEpisodes&season=2&idItem=19735",1)){
-  parse_episodes();log6("Probe Jodwish\r\n");if(en)inspectHls29(8);
+ if(!request5("/desktop/1.2.2/?page=getEpisodes&season=1&idItem=66630038",1)){
+  parse_episodes();log6("Probe Upbolt series\r\n");if(en)inspectHls29(6);
  }
  log6("Probe complete\r\n");
 }

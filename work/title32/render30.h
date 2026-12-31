@@ -1,12 +1,27 @@
 #include "planes19.h"
 static U full30[1080][1920];
 static int large30,screen30,resetCanvas31;
+static U light32[360][640];
+static int low32,autoLow32;
+static U missed32,shown32,late32,window32,netWait32;
+static void startStats32(void){
+ missed32=shown32=late32=window32=netWait32=0;autoLow32=0;
+}
+static void pace32(int late){
+ if(late){missed32++;late32++;}else shown32++;
+ if(++window32==12){
+  if(late32>=3)autoLow32=1;
+  window32=late32=0;
+ }
+}
 static U sourceWidth30,sourceHeight30;
 static int convert19(const Planes19 *pic,U w,U h){
  if(!w||!h||w>1920||h>1080||((w|h)&1))return 1;
  sourceWidth30=w;sourceHeight30=h;
- large30=screen30&&quality30==1080&&(w>1280||h>720);
- U width=large30?1920:1280,height=large30?1080:720;
+ // A 360p stream cannot gain detail from a second software enlargement.
+ low32=(w<=640&&h<=360)||quality30==0||quality30==360||autoLow32;
+ large30=!low32&&screen30&&quality30==1080&&(w>1280||h>720);
+ U width=low32?640:large30?1920:1280,height=low32?360:large30?1080:720;
  U dw=width,dh=height;if(w*height>width*h)dh=width*h/w;else dw=height*w/h;
  if(!dh||!dw)return 1;
  static U cols[1920],lastW,lastDW;
@@ -16,11 +31,11 @@ static int convert19(const Planes19 *pic,U w,U h){
  }
  static U oldw,oldh,oldsize;
  if(resetCanvas31||dw!=oldw||dh!=oldh||width!=oldsize){
- if(large30)memset(full30,0,sizeof full30);else memset(frame,0,sizeof frame);
+ if(low32)memset(light32,0,sizeof light32);else if(large30)memset(full30,0,sizeof full30);else memset(frame,0,sizeof frame);
  resetCanvas31=0;oldw=dw;oldh=dh;oldsize=width;
  }
  for(U j=0;j<dh;j++){
- U y=j*h/dh;U yy=j+(height-dh)/2;U *row=(large30?full30[yy]:frame[yy])+(width-dw)/2;
+ U y=j*h/dh;U yy=j+(height-dh)/2;U *row=(low32?light32[yy]:large30?full30[yy]:frame[yy])+(width-dw)/2;
  const unsigned char *lum=pic->data[0]+(int)y*pic->stride[0];
  const unsigned char *ub=pic->data[1]+(int)(y/2)*pic->stride[1];
  const unsigned char *vb=pic->data[2]+(int)(y/2)*pic->stride[2];

@@ -26,5 +26,8 @@ int main(void){
  char master[]="#EXTM3U\n#EXT-X-STREAM-INF:RESOLUTION=640x360\n360\n#EXT-X-STREAM-INF:RESOLUTION=1920x1080\n1080\n#EXT-X-STREAM-INF:RESOLUTION=1280x720\n720\n";
  assert(variants8(master,"url")==3&&digits(modes8[0].uri)==quality30);
  }
+ quality30=0;
+ char light[]="#EXTM3U\n#EXT-X-STREAM-INF:RESOLUTION=1280x720\n720\n#EXT-X-STREAM-INF:RESOLUTION=640x360,BANDWIDTH=1200\n1200\n#EXT-X-STREAM-INF:RESOLUTION=640x360,BANDWIDTH=800\n800\n";
+ assert(variants8(light,"url")==3&&digits(modes8[0].uri)==800);
  bar30();puts("OK: duration, seek +/-, variant 360/720/1080");return 0;
 }

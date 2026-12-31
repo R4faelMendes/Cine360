@@ -42,16 +42,31 @@ retry8:
  if(keys()&0x2000){cancelled=1;break;}
  if(!absolute6(next,l,base)){r=14;break;}
 #ifdef CINE_APP31
+ uint64_t netStart32=now();
  int ahead=readAhead31(next);
  if(ahead<0){cancelled=1;break;}
  if(!ahead){miss31++;r=fetch27(next);}else r=0;
+ netWait32+=(U)((now()-netStart32)/1000);
  if(!r&&pos30+1<n30&&(!maxseg||found+1<maxseg))queueVideo31(base,segments30[pos30+1]);
 #else
  r=fetch27(next);
 #endif
  if(r==-1){cancelled=1;break;}
  if(r)break;
+#ifdef CINE_APP31
+ uint64_t decodeStart32=now();
+ U startDraw32=shown32,startMiss32=missed32;
+#endif
  r=segment6();event12("TS decode",r);
+#ifdef CINE_APP31
+ if(!found||found%30==0){
+  trace29("Segment elapsed ms",(U)((now()-decodeStart32)/1000));
+  trace29("Segment draw",shown32-startDraw32);
+  trace29("Segment late",missed32-startMiss32);
+  trace29("Segment wait total ms",netWait32);
+  trace29("Converted width",low32?640:large30?1920:1280);
+ }
+#endif
 #ifdef CINE_HD
  if(r==7&&jump30){
  pos30=seekIndex30(pos30,n30,jump30);jump30=0;queued=played;r=0;

@@ -58,8 +58,17 @@ static U firstFrame31;
 static U previous;
 static void showVideo30(int overlay){
  if(playStart31&&!firstFrame31)firstFrame31=(U)((now()-playStart31)/1000)+1;
- if(overlay){paint31=large30;bar30();paint31=0;}
+ if(overlay){paint31=low32?-1:large30;bar30();paint31=0;}
+ if(low32){
+#ifdef CINE_STREAM_CHECK
+ ++videoFrames29;
+#endif
+ draw_display(&light32[0][0],640,360);return;
+ }
  if(!large30){flip();return;}
+#ifdef CINE_STREAM_CHECK
+ ++videoFrames29;
+#endif
  draw_display(&full30[0][0],1920,1080);
 }
 static int show19(U delay){

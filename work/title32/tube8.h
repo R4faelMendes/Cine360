@@ -34,10 +34,14 @@ static int variants8(char *text,const char *base){
  if(fps&&digits(fps)>30){if(!h||h>360)continue;m.rank=0;}else m.rank++;if(w>864||h>576)m.rank=0;
  #ifdef CINE_HD
  if(h&&fps&&digits(fps)>30&&h>576)continue;
- if(h)m.rank=(h<=quality30?3000+h:2000-h)+m.rank;
+ if(quality30&&h)m.rank=(h<=quality30?3000+h:2000-h)+m.rank;
 #endif
- m.bw=bw?digits(bw):0;
- int j=0;while(j<count&&(modes8[j].rank>m.rank||(modes8[j].rank==m.rank&&modes8[j].bw>=m.bw)))j++;
+ int light=0;
+#ifdef CINE_HD
+ light=quality30==0;
+#endif
+ m.bw=bw?digits(bw):0;if(light&&!m.bw)m.bw=0xffffffff;
+ int j=0;while(j<count&&(modes8[j].rank>m.rank||(modes8[j].rank==m.rank&&(light?modes8[j].bw<=m.bw:modes8[j].bw>=m.bw))))j++;
  if(j==8)continue;
  if(count<8)count++;
  for(int k=count-1;k>j;k--)modes8[k]=modes8[k-1];

@@ -1,7 +1,7 @@
 // Mailbox with one producer and one worker. Commands and payloads belong
 // to the main thread in FREE/DONE, to the worker in BUSY.
 enum {FREE31, BUSY31, DONE31};
-enum {COVER31=1, PAGE31, VIDEO31, INFO31};
+enum {COVER31=1, PAGE31, VIDEO31, INFO31, CHECK32, SEASON32};
 typedef struct {
  U state,stop;
  int kind,status,http,reused;

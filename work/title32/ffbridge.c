@@ -11,6 +11,11 @@ static AVFrame *image9;
 static AVPacket *packet9;
 static AVCodecParserContext *parser9;
 
+// A non-reference picture is never used for motion compensation by a later
+// picture. Save deblocking work only there, keeping AAC and every timestamp.
+void lightDecode32(int enabled){
+ if(ctx9)ctx9->skip_loop_filter=enabled?AVDISCARD_NONREF:AVDISCARD_DEFAULT;
+}
 void close9(void){
  if(parser9)av_parser_close(parser9);
  parser9=NULL;

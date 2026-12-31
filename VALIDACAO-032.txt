@@ -1,0 +1,31 @@
+Cine360 0.32 para Xbox 360 RGH
+SHA-256 do default.xex de distribuição
+6E811109D7511A48DEBB7AE6E50B0105EF01A9C5D64EC7CBCDA3EBBC756BFF6A
+
+Diagnóstico
+Na 0.28 o quadro de vídeo era convertido em 640 × 360. A 0.31 fazia a conversão em 1280 × 720 ou 1920 × 1080, de quatro a nove vezes mais pixels. A causa exata do travamento relatado no RGH continua em aberto sem o log do console. A disponibilidade do Upbolt varia por título e episódio. Uma amostra dos sete lançamentos iniciais encontrou apenas um item com Upbolt no campo brasileiro.
+
+Mudanças
+O modo Fluido recupera a prioridade de variantes leves da 0.28 e a superfície 640 × 360. O modo padrão prefere 1080p e usa a superfície leve para fontes de até 640 × 360 ou quando perde três apresentações em doze quadros. Quando a saída é progressiva e compatível, o Xenos faz a ampliação. No HLS leve o FFmpeg economiza o filtro de blocos nos quadros que não servem de referência, a partir da inicialização do segmento. Os logs separam espera de rede, resolução original, largura convertida e quadros apresentados ou atrasados. Reduzir a conversão não reduz por si só o custo de baixar e decodificar a única variante de um filme.
+
+A interface usa glifos Manrope com 8 bits de cobertura em cada tamanho. A versão tenta usar a saída física 720p ou 1080p quando o sistema deixa uma área inicial menor. Mantém o modo direto com LB ao abrir. O filtro de fontes distingue resultados ainda não verificados e confirma os links nos detalhes. A tela inicial combina metadados de onze itens com os resultados online. Nenhum endereço de reprodução foi fixado para os títulos.
+
+Testes no Windows
+- XEX2, importações 17559 / 1861, preflight sem avisos.
+- HLS simulado, 9 de 9 cenários. Controles, seleção de qualidade, modo leve, saltos, categorias, codificação de busca, fontes BR, episódios e cache passaram.
+- Simulação do driver, modos 720p e 1080p, ida e volta por 640 × 360, restauração dos registradores, falhas de alocação, fila parada e controle do Guia.
+- FFmpeg em CPU de PC, amostra H.264 sintética de 1920 × 1080, 12 quadros para cada conversão em 360p, 720p e 1080p. A rota direta de 640 × 360 e o gatilho de atraso também passaram.
+
+Xenia com D3D12
+A versão distribuída carregou 60 itens brutos e dez capas. Tempo das listagens 1097 ms. Tempo das dez capas medido após a entrada no loop 4548 ms. Intervalo máximo de leitura do controle durante a carga das capas 34 ms. Captura interna do menu em 1920 × 1080. O emulador expôs uma superfície de 1280 × 720. O log indicou LUT e aplicação sem confirmação, com endereço confirmado.
+
+Compilação separada -CheckApi
+- A série inicial apresentou oito episódios. A categoria Ação retornou gênero 28. A busca por ARANHA retornou 30 itens brutos, com um resultado já identificado como Upbolt antes das demais verificações. Três verificações em segundo plano concluídas durante o teste. Fonte inicial 6 (Upbolt), troca para modo leve, página 2, B e encerramento da thread verificados.
+- Upbolt, filme de ID 66628422, uma variante de 360p, 871 segmentos. Série de ID 66630038, primeira temporada, primeiro episódio, quatro variantes e 363 segmentos na selecionada. O primeiro segmento de cada lista respondeu HTTP 200 a HEAD. Esse teste de disponibilidade não reproduziu os filmes nem confirmou a faixa de áudio.
+
+Compilação separada -CheckStream
+- Sinal HLS público de teste bipbop_4x3/gear1 da Apple. Preferência 1080p, dois saltos, 633 apresentações, seis descartes por atraso, duas leituras antecipadas aproveitadas. 1041489 amostras enfileiradas e enviadas.
+- Modo Fluido no mesmo sinal, um segmento sem saltos, 299 apresentações, zero descartes por atraso, 477006 amostras enfileiradas e enviadas. Os trechos têm durações diferentes e não servem como comparação direta de desempenho.
+
+Pendente no RGH
+Confirmar tela, nitidez, Guia, som, sincronismo, fluidez do mesmo filme nos dois modos e comportamento em reprodução longa. A disponibilidade de cada fonte depende do servidor. Para investigar, guardar Cine360-032.txt após voltar do vídeo com B.

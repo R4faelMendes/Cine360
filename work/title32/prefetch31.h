@@ -9,7 +9,7 @@ static int startJob31(int kind,const char *url){
 }
 static int readAhead31(const char *url){
  if(!worker31||!hasVideo31||job31.kind!=VIDEO31||strcmp(job31.url,url))return 0;
- uint64_t limit=now()+1800000;
+ uint64_t limit=now()+8000000;
  while(state31()==BUSY31&&now()<limit){
   if(keys()&0x2000)return -1;
   pause_ms(4);

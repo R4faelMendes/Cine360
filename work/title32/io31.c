@@ -51,6 +51,7 @@ static U run31(void *arg){
   }
   uint64_t start=now();len6=0;http12=0;
   int r=target6(job31.url,2);
+  if(!r&&job31.kind==SEASON32&&!strcmp(host6,SERVER))post=1;
   job31.reused=0;closeOnly31=0;
   if(coverSocket31!=-1){
    if(!r&&job31.kind==COVER31&&persistent31()&&start-lastCover31<3500000){

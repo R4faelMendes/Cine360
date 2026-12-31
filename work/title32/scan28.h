@@ -34,10 +34,36 @@ typedef struct {
  unsigned w,h,pitch,physical[2],back,frames;
  VideoPtr28 page[2],commands,report;
  unsigned ringPos,owned,attached,active,changed,guide,lutReady;
- unsigned short xmap[1920],xhd[1920];
+ unsigned short xmap[1920],xhd[1920],xlow[1920];
+ unsigned originalScale[10],outputW,outputH,scalable,resized;
 } Screen28;
 static Screen28 video28;
 static int direct28;
+// XSDK display.c, MIT. Only change the viewport, never retime the TV.
+typedef struct {
+ unsigned width,height,interlaced,wide,hd;
+ float rate;
+ unsigned standard,reserved[5];
+} Mode32;
+#ifdef SIM28
+static Mode32 simulated32;
+static void VdQueryVideoMode(Mode32 *m){*m=simulated32;}
+#else
+extern void VdQueryVideoMode(Mode32 *);
+#endif
+static const unsigned scaler32[]={0x1964,0x1965,VIEW28,0x197a,0x196c,0x196d,0x196e,0x1970,0x1971,0x1972};
+static void setScale32(const unsigned *v){
+ regs28[0x1973]=0x10000;drain28();
+ for(unsigned i=0;i<10;i++)regs28[scaler32[i]]=v[i];
+ drain28();regs28[0x1973]=0;drain28();
+}
+static void resize32(Screen28 *s){
+ unsigned x=(unsigned)(((uint64_t)s->w<<24)/s->outputW);
+ unsigned y=(unsigned)(((uint64_t)s->h<<24)/s->outputH);
+ unsigned v[]={x!=0x1000000||y!=0x1000000,0x101,s->w<<16|s->h,s->w/4-1,
+  s->originalScale[4]|256,x,0x18000+(x>>9),s->originalScale[7]|256,y,0x18000+(y>>9)};
+ setScale32(v);s->resized=1;
+}
 static void stopped28(void *ctx){(void)ctx;}
 static void release28(VideoPtr28 ptr){
  if(ptr)MmFreePhysicalMemory(0,(void*)ptr);
@@ -127,6 +153,7 @@ void close_display(void){
  Screen28 *s=&video28;
  if(s->owned){
   if(s->changed){
+   if(s->resized)setScale32(s->originalScale);
    if(!apply28(s->original,1))log6("81 Sem confirmacao de retorno da tela\r\n");
    pause_ms(40);
   }
@@ -152,21 +179,38 @@ int start_display(void){
  unsigned size=regs28[VIEW28];
  s->w=size>>16;s->h=size&65535u;
  if(s->w<320||s->h<200||s->w>1920||s->h>1080){close_display();return -3;}
+ Mode32 mode={0};
+ if(!direct28)VdQueryVideoMode(&mode);
+ s->scalable=mode.wide&&!mode.interlaced&&mode.width>=s->w&&mode.height>=s->h&&
+   ((mode.width==1920&&mode.height==1080)||(mode.width==1280&&mode.height==720));
+ if(s->scalable){
+  for(unsigned i=0;i<10;i++)s->originalScale[i]=regs28[scaler32[i]];
+  s->w=s->outputW=mode.width;s->h=s->outputH=mode.height;
+  log6("22 Saida progressiva, escala Xenos\r\n");
+ }
+ retry32:
  s->pitch=(s->w+31u)&~31u;
  unsigned bytes=s->pitch*((s->h+31u)&~31u)*4;
  for(unsigned i=0;i<2;i++){
-  s->page[i]=allocate28(bytes,0x400,&s->physical[i]);
-  if(!s->page[i]){close_display();return -4;}
+  if(!s->page[i])s->page[i]=allocate28(bytes,0x400,&s->physical[i]);
+  if(!s->page[i]){
+   if(!s->scalable||size==(s->w<<16|s->h)){close_display();return -4;}
+   // Retain any larger first allocation until shutdown.
+   s->scalable=0;s->w=size>>16;s->h=size&65535u;goto retry32;
+  }
  }
- for(unsigned x=0;x<s->w;x++){s->xmap[x]=(unsigned short)(x*1280/s->w);s->xhd[x]=(unsigned short)(x*1920/s->w);}
+ for(unsigned x=0;x<s->w;x++){s->xlow[x]=(unsigned short)(x*640/s->w);s->xmap[x]=(unsigned short)(x*1280/s->w);s->xhd[x]=(unsigned short)(x*1920/s->w);}
  int ok=colors28();s->lutReady=(unsigned)ok;
  log6(ok?"21 LUT pronta\r\n":"21 LUT sem confirmacao\r\n");
  if(direct28)log6("31 Modo direto sem Guia\r\n");
  else attach28(s);
- return (int)size;
+ return (int)(s->w<<16|s->h);
 }
 // Pairs of lines in 32x32 tiles, grouped into 16 consecutive words. Volatile
 // aligned 32-bit stores prevent compiler merging on write-combined pages.
+static inline unsigned mean32(unsigned a,unsigned b){
+ return (a&b)+(((a^b)&0xfefefe)>>1);
+}
 static void tile28(Screen28 *s,VideoPtr28 dst,const unsigned *src,unsigned width,unsigned height){
  for(unsigned y=0;y<((s->h+31u)&~31u);y+=2){
   unsigned upper=y*height/s->h,lower=(y+1)*height/s->h;
@@ -183,10 +227,23 @@ static void tile28(Screen28 *s,VideoPtr28 dst,const unsigned *src,unsigned width
     }
     continue;
    }
+   if(!direct28&&width==1920&&s->w==1280&&s->h==720&&y<720){
+    // The two destination rows cover three HD rows. Reuse their centre.
+    const unsigned *a=src+upper*1920+x*3/2;
+    for(unsigned i=0;i<8;i+=2,a+=3){
+     unsigned off=i%4+(i/4)*8;
+     for(unsigned j=0;j<2;j++){
+      unsigned u=mean32(a[j],a[j+1]),c=mean32(a[1920+j],a[1921+j]),l=mean32(a[3840+j],a[3841+j]);
+      slot[off+j]=(mean32(u,mean32(u,c))<<8)|255;
+      slot[off+j+4]=(mean32(l,mean32(l,c))<<8)|255;
+     }
+    }
+    continue;
+   }
    for(unsigned k=0;k<8;k++){
     unsigned off=k%4+(k/4)*8,u=0,l=0;
     if(x+k<s->w&&upper<height){
-     unsigned col=width==1920?s->xhd[x+k]:s->xmap[x+k];
+     unsigned col=width==1920?s->xhd[x+k]:width==640?s->xlow[x+k]:s->xmap[x+k];
      u=src[upper*width+col];
      if(lower<height)l=src[lower*width+col];
     }
@@ -200,14 +257,22 @@ static void tile28(Screen28 *s,VideoPtr28 dst,const unsigned *src,unsigned width
 static void present31(unsigned *src,unsigned w,unsigned h,int reuse){
  Screen28 *s=&video28;
  if(!s->owned||!src)return;
- if((w!=1280||h!=720)&&!(w==1920&&h==1080))return;
+ if((w!=1280||h!=720)&&!(w==1920&&h==1080)&&!(w==640&&h==360))return;
+ // Reserve two HD pages once. On a smaller frame let Xenos upscale, not the CPU.
+ int resized=0;
+ if(s->scalable){
+  unsigned width=w>s->outputW?s->outputW:w,height=h>s->outputH?s->outputH:h;
+  resized=!s->frames||width!=s->w||height!=s->h;
+  s->w=width;s->h=height;s->pitch=(width+31)&~31u;
+ }
  unsigned addr=s->physical[s->back];
  Surface28 view={addr,s->pitch,s->pitch,s->h,addr,s->pitch};
  if(!reuse)tile28(s,s->page[s->back],src,w,h);
  // Publish the first frame before issuing any system overlay work.
  int guide=0;
  if(s->frames&&s->active)guide=queue28(s,&view);
- int latched=apply28(view,!s->frames||s->guide!=(unsigned)guide);
+ if(resized)resize32(s);
+ int latched=apply28(view,resized||!s->frames||s->guide!=(unsigned)guide);
  if(!s->frames){
   log6(latched?"24 Tela aplicada\r\n":"24 Tela sem confirmacao\r\n");
   log6(regs28[FRONT28]==addr?"25 Endereco confirmado\r\n":"25 Endereco divergente\r\n");
