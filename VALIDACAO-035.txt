@@ -1,0 +1,34 @@
+Cine360 0.35 para Xbox 360 RGH
+
+SHA-256 do default.xex distribuído
+E452FBAD242B4D6DE59501920417631755861D0AF767D46749D56D191CECF045
+
+Diagnóstico
+
+Na temporada 1 de Rauls, os oito episódios indicavam AAC com configuração 6 e índice de frequência 6 nos cabeçalhos ADTS da primeira parte consultada. Isso corresponde a seis canais e 24 kHz no núcleo AAC. A versão 0.34 recusava mais de dois canais. No MP4 também recusava taxas diferentes de 48 kHz.
+
+Nos saltos HLS, a versão anterior reutilizava somente o próximo segmento antecipado. A demultiplexação sobrescrevia o trecho atual. Para voltar era preciso baixar os dados de novo. A 0.35 guarda cópias dos últimos segmentos em memória, com até quatro entradas e limite de 18 MiB. O salto usa o horário da imagem visível, reinicia a fila com dois quadros e preserva downloads úteis.
+
+O leitor de catálogo ignorava o campo eng. A seleção inicial podia restringir as tentativas ao Upbolt. A nova seleção automática tenta as fontes brasileiras e aceita a versão indicada como Original quando disponível. O filtro exclusivo Upbolt PT-BR continua opcional. O app verifica a disponibilidade quando abre o título ou a temporada e a compatibilidade de áudio ao abrir a mídia.
+
+Testes locais
+
+O XEX2 normal compilou com Zig 0.13.0 e passou na verificação de importações 17559 / 1861 e no preflight sem avisos. Os testes de vídeo, busca, seleção, filtros, nove cenários HLS e sete casos do extrator passaram. A verificação do índice percorreu os 24.240 títulos, com 16.945 filmes e 7.295 séries. O teste de áudio em C verificou saídas para um a oito canais, diálogo central, separação estéreo e conversão de 44,1 kHz para 48 kHz. O teste de segmentos cobriu cópia, restauração, limite de memória e descarte.
+
+A auditoria das respostas de catálogo disponíveis localmente encontrou candidatos em 42 filmes e 73 episódios. Em 109 itens havia opção no campo brasileiro. Seis tinham opção apenas no campo original. Isso mede a leitura dos metadados. Não atesta que um servidor esteja ativo ou que o vídeo tenha som.
+
+Xenia com Direct3D 12
+
+O XEX de uso normal carregou os 16 cartazes em 4.031 ms sem acertos de disco e reutilizou a sessão TLS 15 vezes. Na segunda abertura os 16 vieram do cache em 564 ms. Os tempos incluem a decodificação das imagens. A superfície do emulador foi de 1280 × 720. A captura interna foi de 1920 × 1080. O emulador confirmou o endereço de vídeo sem confirmar a tabela de cores ou o sinal de aplicação da tela.
+
+No diagnóstico -CheckApi, a temporada de Rauls mostrou oito episódios. O controle passou do primeiro ao segundo, voltou ao primeiro e saltou ao sexto. A capa maior carregou. A busca por ARANHA encontrou 39 resultados. O teste de categoria chegou a 90 entradas e a seleção alcançou os últimos IDs de filme e série.
+
+Nas quatro playlists do Upbolt verificadas, o primeiro segmento respondeu HTTP 200 ao pedido HEAD. O filme 66628422 apresentou 871 segmentos e Rauls apresentou 363 no episódio consultado. Sem opção brasileira na resposta, Alpha, ID 66630113, apresentou 844 segmentos em 1280 × 720 e Mike Tyson, ID 66630148, apresentou 375 em 1920 × 1080 na versão original. Não houve reprodução integral nem validação do idioma dessas obras.
+
+O diagnóstico -CheckStream usou o sinal público de teste HLS da Apple, bipbop_4x3/gear1 em 400 × 300. O log indicou 45 ms até o primeiro quadro após avançar para o segmento antecipado e 32 ms ao voltar para o trecho guardado. A espera pela rede nesses saltos foi zero. A medição começa após encerrar a apresentação anterior. A execução com saltos enviou 1.049.292 amostras. O trecho contínuo de 11.967 ms enviou 477.030, sem reposição de fila e com dez intervalos do relógio perdidos. Saltos para fora dos trechos disponíveis dependem da rede.
+
+O diagnóstico -CheckHD forçou uma superfície Full HD no emulador. Os vídeos sintéticos de 1920 × 1080 a 24 fps, 1280 × 720 a 60 fps e 1728 × 720 a 24 fps exibiram 96/96, 240/240 e 96/96 quadros. Um segmento sem áudio foi detectado. A sequência com AAC 5.1 a 24 kHz usou um tom apenas no canal central e vídeo 1080p30. Em 12 segundos o log registrou 360 quadros exibidos, zero perdidos, 577.536 amostras por canal enviadas e 576.321 valores não nulos em cada saída. O relógio perdeu quatro intervalos de 60 Hz. Não houve erros de áudio ou reposição da fila.
+
+Limites
+
+O desempenho no RGH, a saída HDMI, o sincronismo audível em Rauls e a disponibilidade de cada transmissão no catálogo continuam sem verificação física. O app não cria vídeos ausentes do serviço. A disponibilidade de uma fonte pode mudar. Se um item falhar, volte com B e guarde Cine360-035.txt antes de iniciar outra sessão.

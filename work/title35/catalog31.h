@@ -1,0 +1,154 @@
+// Browsing and title searches use the in-memory library. Only artwork,
+// new listings, genre membership, details and provider checks need I/O.
+static char infoId31[12],wantedInfo31[12],meta31[sizeof response],coverKey31[64];
+static uint64_t rest31,infoAt31,lastListing33,lastCheck32;
+static unsigned disk35,downloads31,reuses31,epoch31,taskEpoch31;
+static int scanAt32,season32,refresh33,genrePage33,fetchType33,fetchPage33,fetchGenre33;
+static int listingPage33,changed33;
+static int infoReady31(void){
+ return entries()&&infoId31[0]&&!strcmp(infoId31,id5())&&now()-infoAt31<45000000;
+}
+static void openList33(int sec,int order){
+ ++epoch31;season32=0;refresh33=0;genrePage33=order>=10?1:0;
+ detail=select9=0;note[0]=0;rest31=now();list33(sec,order);
+ if(genrePage33&&!worker31){add(note,"Rede indisponível para categorias.");genrePage33=0;}
+ if(sec==3&&!entries()&&!length33[0])add(note,"Nenhum resultado. X para pesquisar de novo.");
+}
+static void refresh29(void){
+ uint64_t t=now();
+ snapshotLoad33();busy29=0;openList33(0,3);
+ trace29("Index ms",(int)((now()-t)/1000));trace29("Catalog titles",count);
+ trace29("Indexed films",length33[0]);trace29("Indexed series",length33[1]);
+ refresh33=worker31?1:0;listingPage33=1;changed33=0;
+ if(!worker31)add(note,"Catálogo carregado. Confira a rede e aperte START para reconectar.");
+}
+static void listUrl33(char *url){
+ char *p=num(add(url,"https://" SERVER "/desktop/1.2.2/?page=getItems&type="),fetchType33);
+ num(add(num(add(p,"&genre="),fetchGenre33),"&sorting=3&pagination="),fetchPage33);
+}
+static int acceptListing33(void){
+ int cards=0,newItems=0,matched=0;
+ if(!job31.status&&job31.length<sizeof response){
+  char *q=(char*)job31.bytes;
+  while(cards<30&&(q=find5(q,"onclick=\"openItem("))){
+   char *name=find5(q,"<h3 class=\"title\">");
+   if(!name||!digits(q))continue;
+   char id[12],label[128],art[64];
+   num(id,digits(q));copy5(label,name,sizeof label,'<');readArt31(art,q,name);
+   q=name;cards++;
+   U before=count;
+   int i=addTitle33(fetchType33-1,id,label,art,!fetchGenre33);
+   if(i<0)continue;
+   if(count>before)newItems++;
+   if(fetchGenre33&&genreSeen33[i]!=genreEpoch33){
+    genreSeen33[i]=genreEpoch33;include33(tab,i);matched++;
+   }
+  }
+ }
+ lastListing33=now();
+ if(fetchGenre33){
+  if(cards==30&&matched&&fetchPage33<1500)genrePage33++;
+  else genrePage33=0;
+  if(job31.status)add(note,"Erro de rede ao carregar a categoria.");
+  else if(!genrePage33&&!length33[tab])add(note,"Nenhum título nesta categoria.");
+  return fetchPage33==1||!genrePage33||(matched&&entries()<=40)||fetchPage33%10==0;
+ }
+ changed33+=newItems;
+ // Stop enrichment as soon as the current release list meets this snapshot.
+ if(cards==30&&newItems==30&&listingPage33<1500)listingPage33++;
+ else{refresh33++;listingPage33=1;}
+ if(refresh33>2){
+  refresh33=0;
+  if(changed33){
+   int t=tab,focus=entries()?current():-1;
+   list33(0,3);tab=t;
+   for(int j=0;j<entries();j++)if(item30(tab,j)==focus){row=j;break;}
+   trace29("New titles",changed33);
+  }
+  if(job31.status)add(note,"Sem atualização online. Catálogo salvo disponível.");
+  return 1;
+ }
+ return 0;
+}
+static int finishJob31(void){
+ if(!worker31||state31()!=DONE31)return 0;
+ int repaint=0;
+ if(job31.kind==LARGE35){
+  if(!job31.status){
+   add(largeKey35,requested35);memcpy(detailArt35,job31.pixels,sizeof detailArt35);
+   repaint=detail&&entries()&&!strcmp(art30[current()],largeKey35);
+  }
+ }else if(job31.kind==COVER31){
+  if(!job31.status){if(job31.disk)disk35++;else downloads31++;reuses31+=job31.reused;}
+  storeCover31(coverKey31,job31.status);repaint=visible31(coverKey31);
+ }else if(taskEpoch31==epoch31&&!detail){
+  if(job31.kind==PAGE31)repaint=acceptListing33();
+  else if(job31.kind==CHECK32||job31.kind==SEASON32){
+   char *body=(char*)job31.bytes;
+   int series=job31.kind==SEASON32;
+   char *season=!job31.status&&!series?find5(body,"select-season\" data-season=\""):NULL;
+   season32=season?(int)digits(season):0;
+   if(!season32){
+    int answer=job31.status||!job31.length?-2:scan32(body,series)?1:-1;
+    addMatch33(scanAt32,answer);
+    repaint=answer==1||!remaining33()||remaining33()%10==0;
+   }
+   lastCheck32=now();
+  }else if(job31.kind==INFO31&&!job31.status&&job31.length<sizeof meta31&&
+    (strstr((char*)job31.bytes,"data-more=")||strstr((char*)job31.bytes,"select-season"))){
+   memcpy(meta31,job31.bytes,job31.length+1);add(infoId31,wantedInfo31);infoAt31=now();
+  }
+ }
+ publish31(FREE31);return repaint;
+}
+static int requestArt33(char *url,int q){
+ if(q<0||!art30[q][0]||coverSlot31(art30[q])>=0)return 0;
+ add(coverKey31,art30[q]);add(add(url,"https://image.tmdb.org/t/p/w185"),coverKey31);
+ return startJob31(COVER31,url);
+}
+static void workMenu31(void){
+ if(!worker31||state31()!=FREE31||panel32||!count)return;
+ char url[210];taskEpoch31=epoch31;
+ if(detail){
+  if(!entries())return;
+  const char *key=art30[current()];
+  if(requestArt33(url,current()))return;
+  if(*key&&strcmp(largeKey35,key)&&strcmp(requested35,key)&&now()-rest31>=250000){
+   add(requested35,key);add(add(url,"https://image.tmdb.org/t/p/w342"),key);
+   startJob31(LARGE35,url);
+  }
+  return;
+ }
+ if(genrePage33==1){
+  fetchType33=section30;fetchGenre33=sort31/10;fetchPage33=1;
+  listUrl33(url);startJob31(PAGE31,url);return;
+ }
+ if(now()-rest31<85000)return;
+ if(entries()&&requestArt33(url,current()))return;
+ for(int k=0;k<2*COLUMNS35;k++)if(requestArt33(url,indexCard30(k/COLUMNS35,k%COLUMNS35)))return;
+ if(entries()&&now()-rest31>480000&&!infoReady31()&&strcmp(wantedInfo31,id5())){
+  add(wantedInfo31,id5());add(add(url,"https://" SERVER "/desktop/1.2.2/?page=viewItem&id="),id5());
+  startJob31(INFO31,url);return;
+ }
+ if((genrePage33||refresh33)&&now()-lastListing33>400000){
+  fetchType33=genrePage33?section30:refresh33;
+  fetchGenre33=genrePage33?sort31/10:0;
+  fetchPage33=genrePage33?genrePage33:listingPage33;
+  listUrl33(url);startJob31(PAGE31,url);return;
+ }
+ if(only32&&now()-lastCheck32>300000){
+  if(season32){
+   add(add(num(add(url,"https://" SERVER "/desktop/1.2.2/?page=getEpisodes&season="),season32),"&idItem="),ids[scanAt32]);
+   startJob31(SEASON32,url);return;
+  }
+  scanAt32=nextCheck33();
+  if(scanAt32>=0){
+   add(add(url,"https://" SERVER "/desktop/1.2.2/?page=viewItem&id="),ids[scanAt32]);
+   startJob31(CHECK32,url);return;
+  }
+ }
+ if(now()-rest31>700000){
+  int step=home30?COLUMNS35:COLUMNS35*2;
+  for(int i=0;i<COLUMNS35;i++)if(requestArt33(url,item30(tab,(row/step+1)*step+i)))return;
+ }
+}
