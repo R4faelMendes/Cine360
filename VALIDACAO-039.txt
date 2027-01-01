@@ -1,0 +1,51 @@
+Cine360 0.39 para Xbox 360 RGH
+
+Diagnóstico de reprodução
+
+Na 0.38, a leitura de MP4 parava a decodificação ao trocar de bloco de
+2 MiB. Quando o áudio ainda precisava do bloco anterior, o player podia
+baixar os mesmos dados de novo. Em dez trocas simuladas com leituras
+intercaladas de vídeo e áudio, foram 20 leituras síncronas após a abertura.
+Sem o log do console, a causa da pausa relatada no RGH permanece em aberto.
+
+A 0.39 mantém o bloco anterior e adianta o próximo em outra thread.
+No mesmo teste com a rede simulada a tempo, houve dez acertos de leitura
+antecipada, dez usos do bloco anterior e zero leituras síncronas. Também
+passaram os testes de salto, leitura curta, atraso e cancelamento.
+O HLS antecipa até quatro segmentos, ou cinco se forem curtos. A fila
+de vídeo comporta 16 quadros. Os nove cenários simulados de HLS passaram.
+
+Testes no Xenia com Direct3D 12
+
+- O executável de distribuição abriu o menu e carregou 16 capas.
+- Na compilação de diagnóstico, um MP4 sintético de 12 segundos em
+  854 x 480 a 24 quadros/s, com atraso simulado de rede por bloco,
+  exibiu 288 de 288 quadros, sem espera de leitura ou pausa.
+- O teste separado de vídeo e áudio em 1920 x 1080 a 30 quadros/s
+  exibiu 349 de 360 quadros, sem pausa de carregamento. Antes do ajuste
+  da fila, uma execução registrou uma pausa de 303 ms. Os resultados
+  variam com a carga do emulador.
+- O HLS público de teste da Apple respondeu HTTP 200. Os testes de
+  reprodução contínua e de saltos registraram zero recargas de buffer.
+  Os dois saltos registraram zero ms de espera por dados nesse teste.
+
+Catálogo e fontes
+
+São 7.144 filmes, incluindo documentários e episódios avulsos, e 2.398
+séries. A categoria Documentários BR tem 88 entradas da TV Câmara e
+duas da TV Assembleia de Minas Gerais. No Windows, as 90 URLs de vídeo
+responderam HTTP 206 ao pedido dos dois primeiros bytes. No Xenia, uma
+amostra de cada emissora respondeu HTTP 200 e carregou ficha e capa.
+Também foram testados busca, histórico, temporadas e navegação.
+
+Limites
+
+A indicação de idioma vem das fichas e da origem dos programas. Os testes
+não cobriram todas as faixas de áudio nem todos os títulos na íntegra.
+Os testes de rede não garantem disponibilidade futura ou reprodução
+contínua no console. O RGH físico ainda precisa de teste. Se travar,
+volte com B e guarde Cine360-039.txt antes de reabrir o app. Anote o
+título, episódio e minuto da pausa.
+
+SHA-256 do default.xex de distribuição
+1967F1FBF1395BF7A730DCBCB0EDFFC80A41E3488E5313A1179B3D1F452B958D
