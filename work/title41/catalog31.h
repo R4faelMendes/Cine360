@@ -10,7 +10,7 @@ static int infoReady31(void){
  return entries()&&infoId31[0]&&!strcmp(infoId31,id5())&&now()-infoAt31<45000000;
 }
 static void openList33(int sec,int order){
- ++epoch31;season32=0;refresh33=0;genrePage33=order>=10?1:0;
+ pendingPage41=0;++epoch31;season32=0;refresh33=0;genrePage33=order>=10?1:0;
  detail=select9=0;note[0]=0;rest31=now();
  if(sec==4){historyList37();return;}
  if(sec==LATER40){
@@ -80,10 +80,33 @@ static int acceptListing33(void){
  }
  return 0;
 }
+static int finishPage41(void){
+ if(!pendingPage41||taskEpoch31!=epoch31||sort31!=HD41||detail)return 0;
+ U series=pendingPage41-1,before=cardCount41;
+ pendingPage41=0;
+ trace29("HD listings HTTP",job31.http);
+ if(job31.status||!job31.bytes||!job31.length||job31.length>2097152){
+  add(note,"Não foi possível consultar a página. Tente de novo.");
+  return 1;
+ }
+ uint64_t t=now();
+ int r=moreHD41(series,(char*)job31.bytes);
+ trace29("HD match ms",(int)((now()-t)/1000));
+ if(r)add(note,"Página sem títulos reconhecidos.");
+ else if(before==cardCount41)add(note,"Nenhuma correspondência nova nesta página.");
+ else{
+  // Maintain focus while the user browses. Do not reset the visible grid.
+  for(U j=before;j<cardCount41;j++)include33(0,cards41[j].item);
+  unchecked33[0]=0;
+  num(add(note,"Adicionados ao fim da lista nesta sessão  +"),cardCount41-before);
+ }
+ return 1;
+}
 static int finishJob31(void){
  if(!worker31||state31()!=DONE31)return 0;
  int repaint=0;
- if(job31.kind==PREPARE40){
+ if(job31.kind==LISTHD41)repaint=finishPage41();
+ else if(job31.kind==PREPARE40){
   if(detail&&taskEpoch31==epoch31)finishPrepare40();
  }else if(job31.kind==LARGE35){
   if(!job31.status){
@@ -141,7 +164,7 @@ static void workMenu31(void){
   if(!entries())return;
   const char *key=art30[current()];
   if(requestArt33(url,current()))return;
-  if(!doc39[current()]&&(!sn||ee<(int)en)&&now()-rest31>=140000){
+  if(!hdDetail41&&!doc39[current()]&&(!sn||ee<(int)en)&&now()-rest31>=140000){
    prepare40((unsigned)ee);
    if(state31()!=FREE31)return;
   }
@@ -151,13 +174,18 @@ static void workMenu31(void){
   }
   return;
  }
+ if(sort31==HD41&&pendingPage41){
+  U series=pendingPage41-1;
+  pageUrl41(url,series,page41[series]);
+  startJob31(LISTHD41,url);return;
+ }
  if(genrePage33==1){
   fetchType33=section30;fetchGenre33=sort31/10;fetchPage33=1;
   listUrl33(url);startJob31(PAGE31,url);return;
  }
  if(now()-rest31<85000)return;
  if(entries()&&requestArt33(url,current()))return;
- if(entries()&&mega38(current())&&now()-rest31>320000&&!infoReady31()&&strcmp(wantedInfo31,id5())){
+ if(sort31!=HD41&&entries()&&mega38(current())&&now()-rest31>320000&&!infoReady31()&&strcmp(wantedInfo31,id5())){
   add(wantedInfo31,id5());add(add(url,"https://" SERVER "/desktop/1.2.2/?page=viewItem&id="),id5());
   startJob31(INFO31,url);return;
  }

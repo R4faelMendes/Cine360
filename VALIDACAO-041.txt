@@ -1,0 +1,26 @@
+Cine360 0.41 para Xbox 360 RGH
+default.xex de distribuição, 6037504 bytes
+SHA-256 4716F0FBC9C25C8DEBA90002DC32DEE2AA36CC86CE65D65001EE9C7A65E87042
+
+Diagnóstico de fontes no Xenia com Direct3D 12
+O RedeCanais original entregou o índice e a página do filme com HTTP 200. As duas consultas ao player de Oppenheimer retornaram HTTP 404 e 403. O site não entrou no player automático.
+No FedroFilmes a página de Vingadores retornou 200. O código do player pausa após 10 segundos para exigir cadastro. O Cine360 não executa esse fluxo nem usa o link restrito.
+O RedeCanais HD publicou uma opção Vidmoly identificada como Dublado. A versão 0.41 lê a associação entre a opção e o iframe e busca uma playlist temporária ao iniciar. O app rejeita links sem o rótulo, hosts inesperados e episódios sem vínculo com a série.
+
+Resultados de work/x41.ps1 -CheckWeb
+Y e clique em RS abriram três fichas. As três capas apareceram. A primeira página de filmes acrescentou 24 correspondências. A primeira de séries acrescentou 40, chegando a 67 no total. O processamento local de cada página levou 5 e 3 ms, sem incluir a rede. O foco permaneceu no título selecionado. B voltou ao início.
+A ficha de Rauls apresentou oito episódios em uma temporada. O teste selecionou o segundo e voltou ao primeiro.
+Nas três amostras, o diagnóstico leu a playlist principal e uma variante HLS, encontrou duas qualidades e recebeu HTTP 200 no HEAD do primeiro segmento.
+- Vingadores — Doutor Destino, 895 segmentos, início selecionado em 1104 x 480, indicação HDCAM.
+- A Odisseia, 1061 segmentos, início em 640 x 360.
+- Rauls, temporada 1, episódio 1, 363 segmentos, início em 852 x 480.
+Essas medidas vêm das playlists. A prioridade inicial favorece o início rápido. A rotina de verificação dessas fontes termina no HEAD, sem baixar o vídeo. Os testes não confirmam imagem, som audível, dublagem ou fluidez dos três títulos. As outras 64 correspondências não tiveram o vídeo verificado.
+
+Player e versão de distribuição
+O teste separado -CheckStream com HLS público da Apple no Xenia registrou 666 quadros de origem, dois saltos com retorno do movimento em 102 e 67 ms e zero pausas por falta de dados. A retomada mostrou outros 286 quadros e zero pausas. Esses tempos são do vídeo de teste.
+A compilação PowerPC de distribuição gerou XEX2 com imports verificados e zero avisos na verificação da skill xbox360-homebrew. O Xenia abriu o menu com 7.160 filmes e documentários e 2.415 séries. A captura registrou 16 cartazes em 6.827 ms. A maior pausa registrada entre consultas do controle foi 34 ms.
+Os testes locais simularam o envio de um filme e de um episódio ao player. Também passaram os casos de cancelamento, falta de dublagem, título ambíguo e duplicação de fichas.
+O teste de HLS no computador passou nos nove cenários simulados. A amostra H.264 sintética em 1080p produziu 12 quadros em cada saída de teste, 360p, 720p e 1080p.
+
+Falta testar no console físico
+Abra a pasta Cine360-041 no Aurora, use Y e clique em RS. Confira imagem e áudio em A Odisseia e Rauls. Teste avanço e retorno. Volte com B e copie Cine360-041.txt antes de reabrir. O registro de um episódio ou de uma ficha no catálogo não garante que haja um vídeo dublado acessível naquele momento.

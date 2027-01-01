@@ -17,7 +17,14 @@ static int source17(const char *s){return host38(s,"upbolt.to/",9)?6:0;}
 static int __attribute__((unused)) netMedia38(const char *s){
  return s&&prefix6(s,"https://netmirror.ltd/")&&host38(s,"netmirror.ltd/",13);
 }
-static int __attribute__((unused)) segment38(const char *s){return source17(s)==6||netMedia38(s);}
+// The Vidmoly player publishes short-lived HLS manifests on HTTPS.
+// A media host is never accepted as a catalog or HTML player origin.
+static int __attribute__((unused)) vidCdn41(const char *s){
+ if(!s||!prefix6(s,"https://prx-")||!host38(s,"vmptp.online/",12)||strlen(s)>500||strstr(s,".."))return 0;
+ const char *q=s;while(*q&&*q!='?')q++;
+ return (q-s>5&&!memcmp(q-5,".m3u8",5))||(q-s>3&&!memcmp(q-3,".ts",3));
+}
+static int __attribute__((unused)) segment38(const char *s){return source17(s)==6||netMedia38(s)||vidCdn41(s);}
 static int __attribute__((unused)) mixMedia38(const char *s){
  if(!host38(s,"mxcontent.net/",13)||strlen(s)>500)return 0;
  const char *q=s;while(*q&&*q!='?')q++;

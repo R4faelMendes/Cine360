@@ -16,7 +16,7 @@ static void capture28(void){
   unsigned char *p=bmp+54+((1079-j)*1920+i)*3;
   p[0]=pixel>>16;p[1]=pixel>>8;p[2]=pixel;
  }
- U h=output28(opening40?"Cine360-Carregando.bmp":section30==LATER40?"Cine360-Lista.bmp":detail?"Cine360-Episodios.bmp":section30==4?"Cine360-Historico.bmp":"Cine360-040.bmp",2);
+ U h=output28(opening40?"Cine360-Carregando.bmp":section30==LATER40?"Cine360-Lista.bmp":detail?"Cine360-Episodios.bmp":section30==4?"Cine360-Historico.bmp":"Cine360-041.bmp",2);
  if(!h||h==~0u){log6("28 Captura indisponivel\r\n");return;}
  U io[2]={0};int64_t pos=0;
  int ok=!NtWriteFile(h,0,0,0,io,bmp,sizeof bmp,&pos)&&io[1]==sizeof bmp;

@@ -48,22 +48,68 @@ static void inspectHls29(int id){
 // Public metadata probes only. No redirects, cookies, execution of page
 // scripts or interaction with verification pages. Do not expose title IDs
 // from a directory as playable media.
+static void inspectHD41(const char *page){
+ char top[512],variant[512],first[512];int r=resolveHD41(page,top);
+ trace29("HD resolve",r);
+ if(r||!*top)return;
+ r=load6(top,2);event12("HD master",r);
+ if(r||len6>=sizeof list6||!prefix6((char*)block6,"#EXTM3U"))return;
+ trace29("HD language ok",hlsLanguage38((char*)block6));
+ if(!hlsLanguage38((char*)block6))return;
+ int n=variants8((char*)block6,top);trace29("HD variants",n);
+ if(!n)return;
+ trace29("HD start width",modes8[0].width);trace29("HD start height",modes8[0].height);
+ add(variant,modes8[0].uri);r=load6(variant,2);event12("HD playlist",r);
+ char *p=(char*)block6;
+ if(r||len6>=sizeof list6||!prefix6(p,"#EXTM3U")||strstr(p,"#EXT-X-KEY")||strstr(p,"#EXT-X-MAP")||strstr(p,"#EXT-X-BYTERANGE")||
+    !strstr(p,"#EXT-X-ENDLIST")||!hlsLanguage38(p))return;
+ int count=0;
+ while(*p){
+  char *l=line6(&p);if(*l&&*l!='#'){
+   char seg[512];
+   if(!absolute6(seg,l,variant)||!vidCdn41(seg)){trace29("Invalid HD segment",count);return;}
+   if(!count)add(first,seg);
+   count++;
+  }
+ }
+ trace29("HD segments",count);
+ if(count&&!target6(first,0)){post=3;r=check();post=0;event12("HD first HEAD",r);}
+}
 static void checkWeb40(void){
- int r=load6("https://universefilmes.com/filme/a-creche-do-papai-yyz547e/",2);
- event12("Universe page",r);
- if(!r){
-  char *s=(char*)block6;
-  trace29("Universe embeds",!!strstr(s,"superflixapi.today/filme/"));
-  trace29("Universe direct markers",!!(strstr(s,".m3u8")||strstr(s,".mp4")));
+ input29(0x8000);input29(0x80);trace29("HD shortcut titles",entries());
+ if(sort31!=HD41||entries()<3)return;
+ uint64_t t=now()+12000000;
+ while(worker31&&shown31()<3&&now()<t){workMenu31();pause_ms(10);finishJob31();}
+ display5();capture28();trace29("HD covers",shown31());
+ for(row=0;row<3;row++){
+  input29(0x1000);trace29("HD details ID",digits(id5()));
+  if(!detail)continue;
+  if(sn){
+   trace29("HD seasons",sn);trace29("HD episodes",en);
+   if(en>1){ee=0;input29(8);trace29("Next episode",epnum[ee]);input29(4);}
+   display5();capture28();
+  }
+  if(playable35(ee)){
+   char page[230];
+   if(!hdPage41(current(),sn?seasons[ss]:0,sn?epnum[ee]:0,page))inspectHD41(page);
+  }
+  input29(0x2000);
  }
- r=load6("https://superflixapi.today/filme/tt0317303",2);
- event12("Universe player",r);
- if(!r){
-  char *s=(char*)block6;
-  trace29("Browser verification",!!(strstr(s,"challenges.cloudflare.com")||strstr(s,"Verifica")));
-  trace29("Player direct markers",!!(strstr(s,".m3u8")||strstr(s,".mp4")));
+ row=0;
+ for(int s=0;s<2;s++){
+  input29(s?0x8000:0x10);
+  t=now()+23000000;
+  while(worker31&&pendingPage41&&now()<t){workMenu31();pause_ms(10);finishJob31();}
+  trace29(s?"HD with series matches":"HD with film matches",entries());
+  trace29("Next page",page41[s]);trace29("HD focus",digits(id5()));
  }
- r=load6("https://www.redecanais.am/mapafilmes.html",2);
+ t=now()+13000000;
+ while(worker31&&shown31()<2*COLUMNS35&&now()<t){workMenu31();pause_ms(10);finishJob31();}
+ note[0]=0;display5();capture28();
+ input29(0x2000);trace29("HD returned home",home30);
+ int fed=load6("https://fedrofilmes.com/filme/vingadores-doutor-destino_8RRuc5x/?vod=1080p",2);event12("FedroFilmes",fed);
+ if(!fed)trace29("Fedro registration after 10s",!!(strstr((char*)block6,"pausetime=10")&&strstr((char*)block6,"mdlregister")));
+ int r=load6("https://www.redecanais.am/mapafilmes.html",2);
  event12("RedeCanais catalog",r);
  if(!r){
   char *s=(char*)block6;

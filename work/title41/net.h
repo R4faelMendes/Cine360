@@ -34,11 +34,11 @@ static void make_req(char *req){
  char *p=add(req,post==3?"HEAD ":post?"POST ":"GET ");p=add(p,path);
 #ifdef CINE_WORKER31
  if(persistent31()){
-  add(add(add(p," HTTP/1.1\r\nHost: "),host6),"\r\nUser-Agent: Cine360/0.40\r\nAccept-Encoding: identity\r\nConnection: keep-alive\r\n\r\n");
+  add(add(add(p," HTTP/1.1\r\nHost: "),host6),"\r\nUser-Agent: Cine360/0.41\r\nAccept-Encoding: identity\r\nConnection: keep-alive\r\n\r\n");
   return;
  }
 #endif
- p=add(add(add(p," HTTP/1.0\r\nHost: "),host6),"\r\nUser-Agent: Cine360/0.40\r\nAccept-Encoding: identity\r\nConnection: close\r\n");
+ p=add(add(add(p," HTTP/1.0\r\nHost: "),host6),"\r\nUser-Agent: Cine360/0.41\r\nAccept-Encoding: identity\r\nConnection: close\r\n");
  if(!strcmp(host6,"www.pobreflixtv.poker")&&strstr(path,"/index.php?app=videobox&")==path)
   p=add(p,"X-Requested-With: XMLHttpRequest\r\nAccept: application/json\r\n");
  if(range_mode==1){p=num(add(p,"Range: bytes="),offset5);p=num(add(p,"-"),offset5+requestBytes40()-1);p=add(p,"\r\n");}

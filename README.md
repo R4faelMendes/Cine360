@@ -1,12 +1,22 @@
-# Cine360 0.40 para Xbox 360 RGH
+# Cine360 0.41 para Xbox 360 RGH
 
 Filmes e séries online em português. O Xbox consulta as fontes automaticamente, sem depender de um PC durante a reprodução.
 
 ## Instalação
 
-1. Extraia a pasta Cine360-040 no HD ou pendrive. Mantenha a versão anterior em outra pasta.
+1. Extraia a pasta Cine360-041 no HD ou pendrive. Mantenha a versão anterior em outra pasta.
 2. Confira data, hora e conexão do Xbox. Se a TV aceitar, configure 1080p a 60 Hz no console.
 3. Abra default.xex pelo Aurora. Use A para ver os detalhes e A de novo para assistir.
+
+## RedeCanais HD
+
+No catálogo, aperte **Y** e depois **clique no analógico direito (RS)**. Abra uma ficha com **A**. Em séries, escolha o episódio com esquerda e direita. Aperte **A** para procurar uma opção dublada no RedeCanais HD. **B** volta uma tela.
+
+A seção começa com **Vingadores — Doutor Destino**, **A Odisseia** e **Rauls**. A cópia de Vingadores estava marcada como HDCAM no teste. A gravação de cinema pode ter imagem e som ruins.
+
+- **START** consulta a próxima página de filmes. **Y** faz o mesmo com as séries. A consulta roda em segundo plano. Os resultados entram no fim da lista sem mover o foco.
+- O Cine360 associa fichas já presentes no catálogo pelo tipo, título e ano ou cartaz. A lista indica possíveis correspondências. Só ao abrir o vídeo o app confere se a página oferece Vidmoly com o rótulo Dublado. Alguns títulos e episódios podem ficar indisponíveis.
+- As associações extras duram até fechar o aplicativo. Histórico e Minha lista usam os mesmos identificadores do catálogo principal. A seção não duplica fichas nem aumenta o total anunciado.
 
 ## Novidades e lista pessoal
 
@@ -17,7 +27,7 @@ Filmes e séries online em português. O Xbox consulta as fontes automaticamente
 
 ## Catálogo em português
 
-A versão 0.40 abre com **7.160 filmes e documentários e 2.415 séries** com indicação de áudio em português. Cada série conta uma vez. A disponibilidade pode mudar e varia por episódio. O total é de fichas com indicação de idioma. Um link pode expirar, ficar indisponível ou conter áudio incorreto.
+A versão 0.41 abre com **7.160 filmes e documentários e 2.415 séries** com indicação de áudio em português. Cada série conta uma vez. A disponibilidade pode mudar e varia por episódio. O total é de fichas com indicação de idioma. Um link pode expirar, ficar indisponível ou conter áudio incorreto.
 
 A página inicial prioriza os títulos em que o MegaFlix indicou uma opção BR do Upbolt. O catálogo inclui as fichas identificadas como dubladas ou nacionais pelo PobreFlix. A busca aceita nomes alternativos quando os registros foram associados. As categorias dependem do MegaFlix. START verifica lançamentos e permite novas consultas.
 
@@ -37,6 +47,7 @@ Nos outros títulos, o app segue esta ordem.
 1. O player tenta o Upbolt somente no campo BR. Ele ignora o campo de áudio original e os links sem indicação de idioma.
 2. Se o vídeo ainda não começou, o app tenta o MixDrop na lista de fontes dubladas do PobreFlix. Para séries, ele confere os números da temporada e do episódio e ignora a lista de versões legendadas.
 3. O app consulta o NetMirror em títulos associados se as primeiras opções falharem. Para iniciar, o site precisaria fornecer um arquivo compatível em seu domínio e indicar explicitamente o áudio em português. As respostas testadas não atenderam a esses requisitos. As fichas exclusivas desse site ficam fora da lista visível.
+4. Se as opções anteriores falharem antes do primeiro quadro, o app tenta o RedeCanais HD nos títulos associados. Dentro da seção RedeCanais HD ele testa diretamente a opção dublada desse site. A URL temporária é obtida na hora da reprodução.
 
 O Cine360 também verifica os idiomas que consegue ler em MP4 e HLS. Uma faixa única sem código de idioma pode usar a indicação de dublagem da fonte. O app não reconhece a voz pela fala. Uma indicação incorreta do provedor pode passar pelo filtro. Pressione B para parar ou cancelar entre tentativas. Depois do primeiro quadro, o player não reinicia o filme em outro servidor.
 
@@ -54,7 +65,8 @@ O histórico é compartilhado pelos perfis do mesmo videogame. O app tenta usar 
 | --- | --- |
 | Catálogo | O analógico esquerdo e as setas movem o foco. A abre detalhes. BACK alterna o histórico. LB e RB mudam de aba. LT e RT saltam dez títulos. START atualiza os lançamentos. |
 | Pesquisa | X abre o teclado. Mova o foco e use A para digitar. X apaga, Y insere espaço e START pesquisa. |
-| Categorias | Y abre os gêneros. LB e RB alternam entre filmes e séries. A confirma. X abre Documentários BR. Y abre Novidades. |
+| Categorias | Y abre os gêneros. LB e RB alternam entre filmes e séries. A confirma. X abre Documentários BR. Y abre Novidades. RS abre RedeCanais HD. |
+| RedeCanais HD | START busca mais filmes. Y busca mais séries. B volta ao início. |
 | Detalhes | A reproduz, retoma ou tenta de novo. X salva ou remove da lista. Y reinicia se houver progresso salvo. |
 | Séries | LB e RB ou cima e baixo trocam a temporada. Esquerda e direita trocam o episódio. LT e RT saltam cinco episódios. A reproduz o episódio destacado. |
 | Reprodução | A pausa ou continua. Cima e baixo mostram a barra. Esquerda e direita ou LB e RB saltam cerca de dez segundos, conforme o segmento ou quadro-chave disponível. |
@@ -80,11 +92,12 @@ Em HLS, o player tenta adiantar quatro segmentos, ou cinco se forem curtos. Mant
 
 Se o armazenamento permitir, Cine360-art35.bin guarda até 15,7 MiB de cartazes e Cine360-br38.bin reserva até 512 KiB para disponibilidade de até 32.768 títulos. Registros positivos duram três dias. Resultados negativos de filmes duram um dia. Os arquivos ficam na pasta do jogo ou no cache do console. Podem ser apagados com o aplicativo fechado. Nenhum deles guarda filmes, credenciais ou URLs de reprodução.
 
-Se houver travamentos, volte com B. Copie Cine360-040.txt da pasta do XEX ou do cache antes de reabrir o aplicativo. Anote título, episódio e minuto. Em caso de tela preta, segure LB ao iniciar para testar a área original de vídeo do sistema sem sobreposição do Guia.
+Se houver travamentos, volte com B. Copie Cine360-041.txt da pasta do XEX ou do cache antes de reabrir o aplicativo. Anote título, episódio e minuto. Em caso de tela preta, segure LB ao iniciar para testar a área original de vídeo do sistema sem sobreposição do Guia.
 
 - First preview ms registra a primeira imagem. First video frame ms registra o início do movimento. Loading updates conta atualizações do círculo. Prepared BR source indica uso da página antecipada.
 - Video width e Video height mostram a última resolução decodificada. HLS changes conta as trocas de qualidade.
 - MP4 prefetch hits conta blocos adiantados. MP4 blocking reads conta leituras síncronas após abrir o arquivo. MP4 read wait ms soma as esperas nas trocas de bloco. MP4 prefetch errors conta tentativas antecipadas rejeitadas.
+- HD route result registra o retorno do player do RedeCanais HD. HD listings HTTP indica a resposta da página de catálogo. HD total matches conta as associações da sessão.
 - Auto route mostra a tentativa de reprodução. Os códigos 0, 1 e 2 identificam Upbolt, MixDrop e NetMirror. Route result 38 indica idioma incompatível ou sem identificação suficiente.
 - Frames rendered e Late frames skipped contam os quadros exibidos e perdidos. Rebuffers conta as pausas por falta de quadros.
 - Segment cache hits conta leituras do cache. Segment hits conta o uso direto de um download antecipado. Segment wait ms soma esperas em primeiro plano.
@@ -94,6 +107,6 @@ Se houver travamentos, volte com B. Copie Cine360-040.txt da pasta do XEX ou do 
 - History storage indica HD interno (1), cache do Xbox (2) ou memória temporária (0). History saved igual a 1 confirma a escrita após a reprodução.
 - Audio decoded channels, Audio decoded Hz e Audio errors mostram canais, frequência e falhas detectadas. Amostras decodificadas não comprovam som audível.
 
-Para capturar o menu, crie captura.txt ao lado do XEX. Cine360-040.bmp guarda a tela interna. O app consulta DNS público do Google via HTTPS se o resolvedor do Xbox falhar. As capas vêm de image.tmdb.org. Projeto independente, sem endosso do TMDB.
+Para capturar o menu, crie captura.txt ao lado do XEX. Cine360-041.bmp guarda a tela interna. O app consulta DNS público do Google via HTTPS se o resolvedor do Xbox falhar. As capas vêm de image.tmdb.org. Projeto independente, sem endosso do TMDB.
 
-Consulte [os testes da 0.40](VALIDACAO-040.txt) e [as instruções para compilar](Leia-me.txt).
+Consulte [os testes da 0.41](VALIDACAO-041.txt) e [as instruções para compilar](Leia-me.txt).

@@ -30,15 +30,16 @@ static void footer40(void){
   hint40(64,"A","Digitar",LIME);hint40(252,"X","Apagar",0xffbe72);
   hint40(439,"Y","Espaço",0x63ceff);hint40(638,"START","Buscar",0);
  }else if(panel32==2){
-  hint40(64,"A","Escolher",LIME);hint40(263,"X","Documentários BR",0xffbe72);
-  hint40(535,"Y","Novidades",0x63ceff);duo40(766,"LB","RB","Filmes / Séries");
+  hint40(64,"A","Escolher",LIME);hint40(231,"X","Documentários BR",0xffbe72);
+  hint40(506,"Y","Novidades",0x63ceff);hint40(674,"RS","RedeCanais HD",0);duo40(898,"LB","RB","Filmes / Séries");
  }else if(detail){
   if(sn){duo40(64,"LB","RB","Temporada");hint40(292,"LS","Episódio",0);duo40(470,"LT","RT","Pular 5");}
   hint40(sn?686:64,"X",inLater40(digits(id5()))>=0?"Remover da lista":"Assistir mais tarde",0xffbe72);
  }else{
   hint40(64,"A","Detalhes",LIME);hint40(192,"LS","Navegar",0);
   duo40(318,"LB","RB","Abas");duo40(454,"LT","RT","Pular 10");
-  hint40(625,"RS",section30==LATER40?"Início":"Minha lista",0);hint40(779,"START","Atualizar",0);
+  if(sort31==HD41){hint40(625,"START","+ Filmes",0);hint40(796,"Y","+ Séries",0x63ceff);}
+  else{hint40(625,"RS",section30==LATER40?"Início":"Minha lista",0);hint40(779,"START","Atualizar",0);}
  }
  hint40(panel32||detail?1109:945,"B","Voltar",0x7c8bff);
  if(!detail&&!panel32&&count){
@@ -63,7 +64,7 @@ static void header40(void){
  static const char *names[]={"Início","Filmes","Séries","Minha lista"};
  static const int x[]={258,352,446,540},w[]={81,81,81,123};
  for(int i=0;i<4;i++){
-  int sel=!panel32&&section30==(i==3?LATER40:i);
+  int sel=!panel32&&sort31!=HD41&&section30==(i==3?LATER40:i);
   if(sel)box30(x[i],30,w[i],37,9,LIME);
   txt30(x[i]+(i?15:18),37,16,sel?0x0c2214:SOFT,names[i],w[i]-14);
  }
@@ -71,5 +72,5 @@ static void header40(void){
  glyph40(693,37,"BACK",0);txt30(754,38,15,WHITE,"Histórico",92);
  box30(866,30,172,37,18,0x203028);
  glyph40(875,37,"X",0xffbe72);txt30(907,38,15,SOFT,*query32?query32:"Pesquisar",119);
- glyph40(1081,37,"Y",0x63ceff);txt30(1113,38,15,WHITE,"Categorias",102);
+ glyph40(1081,37,"Y",0x63ceff);txt30(1113,38,15,WHITE,sort31==HD41&&!panel32?"Mais séries":"Categorias",102);
 }

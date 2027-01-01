@@ -184,14 +184,14 @@ static void detail35(int q){
     const Play37 *seen=episode37(e);
     txt30(475,yy+9,18,on?WHITE:SOFT,episodes[e],seen?430:562);
     if(seen)txt30(920,yy+11,14,LIME,completed37(seen)?"Assistido":"Em curso",116);
-    txt30(1052,yy+11,15,on?LIME:SOFT,!playable35(e)?"Sem fonte":(doc39[q]||hasBR35(e))?"PT-BR":"Dublado",140);
+    txt30(1052,yy+11,15,on?LIME:SOFT,!playable35(e)?"Sem fonte":hdDetail41?"Conferir":(doc39[q]||hasBR35(e))?"PT-BR":"Dublado",140);
    }
   }else txt30(385,349,19,WHITE,"Sem episódios disponíveis",620);
  }else{
   txt30(385,411,17,SOFT,doc39[q]?"Produção brasileira   /   Acervo de documentários":"Qualidade automática até 1080p",650);
  }
  txt30(64,560,14,SOFT,"FONTE",88);
- if(playable35(ee))add(b,doc39[q]?(minas39(doc39[q]->media)?"TV Assembleia  /  PT-BR":"TV Câmara  /  PT-BR"):"Automática  /  PT-BR");
+ if(playable35(ee))add(b,hdDetail41?"RedeCanais HD":doc39[q]?(minas39(doc39[q]->media)?"TV Assembleia  /  PT-BR":"TV Câmara  /  PT-BR"):"Automática  /  PT-BR");
  else add(b,"Sem fonte disponível");
  txt30(64,580,17,WHITE,b,305);
  int saved40=inLater40(digits(ids[q]))>=0;
@@ -265,9 +265,9 @@ static void display5(void){
  txt30(64,291,21,SOFT,"Confira a internet e o relógio do Xbox. START atualiza a lista.",1100);
  }else if(!detail){
  int remaining=remaining33();
- const char *heading=sort31==NEW40?"Novidades da versão 0.40":sort31==DOCS39?"Documentários BR":section30==4?"Meu histórico":home30?"Sua próxima sessão":section30==3?title32:sort31>=10?genres32[type32(sort31)].name:tabs[section30];
+ const char *heading=sort31==HD41?"RedeCanais HD":sort31==NEW40?"Adições recentes":sort31==DOCS39?"Documentários BR":section30==4?"Meu histórico":home30?"Sua próxima sessão":section30==3?title32:sort31>=10?genres32[type32(sort31)].name:tabs[section30];
  txt30(62,84,31,WHITE,heading,852);
- txt30(961,83,16,WHITE,"Áudio em português",260);
+ txt30(961,83,16,WHITE,sort31==HD41?"Busca por dublagem":"Áudio em português",260);
  if(remaining&&worker31&&entries()<row+16)add(b,"Conferindo fontes...");
  else if(genrePage33)add(b,"Atualizando categoria...");
  else add(num(b,home30?sizes33[0]+sizes33[1]:sizes33[tab])," títulos");
@@ -278,7 +278,7 @@ static void display5(void){
    txt30(64,y-35,21,WHITE,tabs[l+1],400);
    txt30(1050,y-31,15,LIME,l?"RB  2x   Ver séries  >":"RB   Ver filmes  >",180);
   }else if(!l){
-   txt30(64,143,17,LIME,section30==LATER40?"Salvos neste Xbox   /   LS para remover":section30==4?"Vistos recentemente neste Xbox":section30==3?"Resultados":sort31==NEW40?"Novos filmes, documentários e séries":sort31==DOCS39?"TV Câmara e TV Assembleia MG":"Filmes e séries em português",390);
+   txt30(64,143,17,LIME,sort31==HD41?"START   Mais filmes      Y   Mais séries":section30==LATER40?"Salvos neste Xbox   /   LS para remover":section30==4?"Vistos recentemente neste Xbox":section30==3?"Resultados":sort31==NEW40?"Novos filmes, documentários e séries":sort31==DOCS39?"TV Câmara e TV Assembleia MG":"Filmes e séries em português",390);
    txt30(934,144,15,SOFT,section30==LATER40?"X na ficha para editar":(entries()&&inLater40(digits(id5()))>=0?"Pressione LS para remover":"Pressione LS para salvar"),281);
   }
   if(indexCard30(l,0)<0&&(home30||!l))
@@ -291,7 +291,7 @@ static void display5(void){
  else if(entries()&&!detail){
   const Play37 *p=latest37(current());
   txt30(64,614,17,WHITE,title5(current()),815);
-  if(!p)txt30(906,614,15,SOFT,doc39[current()]?(minas39(doc39[current()]->media)?"TV Assembleia  /  PT-BR":"TV Câmara  /  PT-BR"):visible32(current())?"Áudio BR indicado":lookup38[current()]?"Conferir áudio ao reproduzir":"Consultar disponibilidade",305);
+  if(!p)txt30(906,614,15,SOFT,sort31==HD41?"Conferir dublagem ao abrir":doc39[current()]?(minas39(doc39[current()]->media)?"TV Assembleia  /  PT-BR":"TV Câmara  /  PT-BR"):visible32(current())?"Áudio BR indicado":lookup38[current()]?"Conferir áudio ao reproduzir":"Consultar disponibilidade",305);
   if(p){
    if(completed37(p))add(b,"Assistido");
    else num(add(num(add(b,"Visto até  "),p->at/60000),"  /  "),p->total/60000);

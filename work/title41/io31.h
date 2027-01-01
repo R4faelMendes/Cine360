@@ -6,7 +6,7 @@ enum {COLUMNS35=8,CARD_W31=189,CARD_H31=282,ART_W35=423,ART_H35=633};
 extern const unsigned char mp4Start39[],mp4End39[];
 #endif
 enum {FREE31, BUSY31, DONE31};
-enum {COVER31=1, PAGE31, VIDEO31, INFO31, CHECK32, SEASON32,LARGE35,RANGE39,PREPARE40};
+enum {COVER31=1, PAGE31, VIDEO31, INFO31, CHECK32, SEASON32,LARGE35,RANGE39,PREPARE40,LISTHD41};
 typedef struct {
  U state,stop;
  int kind,status,http,reused,disk;

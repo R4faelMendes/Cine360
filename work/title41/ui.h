@@ -14,8 +14,9 @@ static const char *title5(int i){return live[i];}
 static const char *id5(void){return ids[current()];}
 #include "routes38.h"
 #include "episodes38.h"
+#include "hdroute41.h"
 static int hasBR35(unsigned ep){return ep<128&&(firstOriginal35[ep]||urls[ep][0]);}
-static int playable35(unsigned ep){return ep<128&&(!sn||ep<en)&&(doc39[current()]||hasBR35(ep)||pob38(ep));}
+static int playable35(unsigned ep){return ep<128&&(!sn||ep<en)&&(hdDetail41||doc39[current()]||hasBR35(ep)||pob38(ep));}
 static void prefer35(void){
  original35=0;select9=6;
 }
@@ -42,6 +43,7 @@ static void geteps(void){
  ee=en=select9=original35=0;note[0]=0;
  memset(epP38,0,sizeof epP38);
  urls[0][0]=0;firstOriginal35[0]=0;providers[0][0][0]=0;
+ if(hdDetail41){hdEpisodes41();prefer35();return;}
  status5("Carregando episódios...");
  int r=0;
  if(megaSeries38){
@@ -77,12 +79,40 @@ static void showSeries40(const Public39 *d){
   en++;
  }
 }
+static void chooseEpisode41(void){
+ const Play37 *p=latest37(current());
+ U season=p?p->season:chosenSeason36[current()];
+ for(unsigned i=0;i<sn;i++)if(seasons[i]==season){ss=(int)i;break;}
+ geteps();
+ if(p&&season==seasons[ss])for(unsigned i=0;i<en;i++){
+  if(epnum[i]==p->episode){ee=(int)i;prefer35();break;}
+ }
+}
+static void openHD41(void){
+ U i=current();active38=NULL;ss=ee=sn=en=0;
+ if(kind[i]){
+  status5("Consultando temporadas no RedeCanais HD...");
+  int r=hdSeasons41(i,1);
+  if(r||!sn){
+   if(r&&r!=38)errnet(r);
+   else add(note,"Nenhum episódio disponível nesta série.");
+   return;
+  }
+ }
+ hdDetail41=detail=1;note[0]=0;
+ add(summary,digits(ids[i])==66630157?"Gravação de cinema (HDCAM). A imagem e o som podem ter baixa qualidade.":
+     "O Cine360 confere se há uma opção dublada antes de iniciar o vídeo.");
+ if(sn)chooseEpisode41();
+}
 static void open5(void){
+ hdDetail41=0;
+ if(pendingPage41){pendingPage41=0;++epoch31;}
  ss=ee=sn=en=select9=original35=0;
  urls[0][0]=summary[0]=note[0]=playPath38[0]=0;
  memset(providers[0],0,sizeof providers[0]);firstOriginal35[0]=0;
  pending40[0]=resolved40[0]=0;
  active38=lookup38[current()];megaSeries38=0;
+ if(sort31==HD41&&slot41[current()]){openHD41();return;}
  const Public39 *doc=doc39[current()];
  if(doc){
   char *p=add(summary,minas39(doc->media)?"TV Assembleia   /   Assembleia Legislativa de Minas Gerais":"TV Câmara   /   Câmara dos Deputados");
@@ -111,11 +141,12 @@ static void open5(void){
   }
  }
  note[0]=0;
- if(r&&!active38){errnet(r);return;}
+ if(r&&!active38){if(slot41[current()])openHD41();else errnet(r);return;}
  if(!kind[current()]){
   sn=0;int up=up32(0)||urls[0][0];
   if(mega&&!r&&(up||strstr(response,"data-more=")))remember32(current(),up?1:-1);
   if(!up&&!pob38(0)){
+   if(slot41[current()]){openHD41();return;}
    if(have32[current()]==-1)saveMatch36(current(),0);
    if(!section30)rebuild33(1);
    add(note,"Sem áudio em português disponível para este filme.");return;
@@ -124,6 +155,7 @@ static void open5(void){
  }else{
   megaSeries38=mega&&!r&&sn>0;
   if(active38&&*active38->slug){status5("Conferindo temporadas...");seasons38();note[0]=0;}
+  if(!sn&&slot41[current()]){openHD41();return;}
   if(!sn){add(note,"A série ainda não tem temporadas acessíveis.");return;}
  }
  if(!*summary&&active38){
@@ -132,15 +164,8 @@ static void open5(void){
   add(p,sn?"Escolha um episódio para consultar o vídeo.":"Ao dar play, o Cine360 procura um vídeo compatível.");
  }
  detail=1;
- if(sn){
-  const Play37 *p=latest37(current());
-  U season=p?p->season:chosenSeason36[current()];
-  for(unsigned i=0;i<sn;i++)if(seasons[i]==season){ss=(int)i;break;}
-  geteps();
-  if(p&&season==seasons[ss])for(unsigned i=0;i<en;i++){
-   if(epnum[i]==p->episode){ee=(int)i;prefer35();break;}
-  }
- }
+ if(sn)chooseEpisode41();
+ if(sn&&!en&&slot41[current()]){detail=0;openHD41();return;}
  if(!sn||en){
   trace29("BR candidates",firstOriginal35[ee]);trace29("Original available",hasOriginal35(ee));
   trace29("PobreFlix option",!!pob38(ee));trace29("NetMirror option",mirror38(ee));
@@ -165,7 +190,14 @@ static void watch29(int restart){
   char link[512];add(link,(sn?docPart40[ee]:doc39[current()])->media);
   status5("Abrindo documentário...");
   r=camMedia39(link)||minas39(link)?play_url6(link):13;trace29("Documentary result",r);
- }else r=automatic38();
+ }else if(hdDetail41)r=playHD41();
+ else{
+  r=automatic38();
+  if(r&&!firstFrame31&&slot41[current()]&&!(keys()&0x2000)){
+   int hd=playHD41();
+   if(hd!=38)r=hd;
+  }
+ }
  endWait40();opening40=0;trace29("Loading updates",spins40);
  select9=preferred;
  playStart31=0;
@@ -212,6 +244,7 @@ static int inputPanel32(U a){
   key32=j;return 0;
  }
  if(panel32==2){
+  if(a&0x80){panel32=0;openList33(1,HD41);return 0;}
   if(a&0x4000){panel32=0;openList33(1,DOCS39);return 0;}
   if(a&0x8000){panel32=0;openList33(1,NEW40);return 0;}
   if(a&0x300)section32=3-section32;
@@ -262,6 +295,17 @@ static int input29(U a){
   if(a&0x30000){
    int n=entries();
    if(n){row+=a&0x10000?-10:10;if(row<0)row=0;if(row>=n)row=n-1;}
+   return 0;
+  }
+  if(sort31==HD41&&(a&0x8010)){
+   U series=!!(a&0x8000);
+   if(!worker31)add(note,"Rede indisponível. Volte ao início e aperte START para reconectar.");
+   else if(pendingPage41)add(note,"Consultando a página anterior. Aguarde.");
+   else if(!page41[series]||cardCount41>=MAX_HD41)add(note,"Fim da lista disponível.");
+   else{
+    pendingPage41=series+1;
+    add(note,series?"Conferindo mais séries...":"Conferindo mais filmes...");
+   }
    return 0;
   }
   if(a&0x10){

@@ -4,11 +4,10 @@
 #include <stdlib.h>
 #include <string.h>
 typedef unsigned U;
-typedef struct {unsigned id,pob,series,year;const char *slug,*net,*name,*art,*alt;} Extra38;
 static char *add(char *p,const char *s){strcpy(p,s);return p+strlen(s);}
 static char *num(char *p,U v){return p+sprintf(p,"%u",v);}
 static char *find5(char *p,const char *s){char *q=strstr(p,s);return q?q+strlen(s):NULL;}
-static unsigned digits(char *s){return (U)strtoul(s,NULL,10);}
+static unsigned digits(const char *s){return (U)strtoul(s,NULL,10);}
 static int prefix6(const char *s,const char *p){return !strncmp(s,p,strlen(p));}
 static void copy5(char *p,char *s,int n,char c){while(*s&&*s!=c&&--n)*p++=*s++;*p=0;}
 static int absolute6(char *out,const char *s,const char *base){
@@ -18,10 +17,17 @@ static int absolute6(char *out,const char *s,const char *base){
  else add(out,s);
  return 1;
 }
-#include "provider.h"
+#define CINE_APP31 1
+static char response[400],*block6;
+static U ss,ee,len6,firstFrame31;
+#include "parse.h"
 #include "language38.h"
-static char response[400],urls[128][512],episodes[128][84],*block6;
-static U seasons[32],epnum[128],en,sn,ss,ee,len6,firstFrame31;
+static int row,tab;
+static char title32[32];
+static signed char have32[CAP33];
+static int visible32(int i){return have32[i]==1;}
+#include "seeds32.h"
+#include "library33.h"
 static int http12,lastHttp29,original35,pressed,up,tried,opened,network,rc,br;
 static U keys(void){return pressed;}
 static void event12(const char *s,int r){(void)s;(void)r;}
@@ -29,10 +35,23 @@ static void status5(const char *s){(void)s;}
 static void trace29(const char *s,int r){(void)s;(void)r;}
 static int provider6(int i){assert(!original35&&!i);tried++;return rc;}
 static int hasBR35(int i){return !i&&up;}
-static int play_url6(char *url){assert(strstr(url,".mxcontent.net/"));opened++;return 0;}
+static int handoffs41;
+static char *mockCard41;
+static int play_url6(char *url){
+ if(vidCdn41(url)){assert(!strcmp(url,"https://prx-test.vmptp.online/sample.m3u8"));handoffs41++;return 0;}
+ assert(strstr(url,".mxcontent.net/"));opened++;return 0;
+}
 static int load6(const char *url,int mode){
  assert(mode==2);network++;http12=200;
- if(strstr(url,"playerData"))block6=br?"{\"servers_dub\":\"mixdrop=abcd1234\"}":"{\"servers_leg\":\"mixdrop=abcd1234\"}";
+ if(!strcmp(url,"https://redecanaishd1.boats/serie/rauls/"))
+  block6="<a href=\"https://redecanaishd1.boats/episodio/rauls-1x2/\">"
+         "<a href=\"https://redecanaishd1.boats/episodio/rauls-1x1/\">"
+         "<a href=\"https://redecanaishd1.boats/episodio/other-1x3/\">";
+ else if(!strcmp(url,"https://redecanaishd1.boats/episodio/rauls-1x2/")||
+         !strcmp(url,"https://redecanaishd1.boats/filme/vingadores-doutor-destino/"))block6=mockCard41;
+ else if(!strcmp(url,"https://vidmoly.org/embed-abc123abc123.html"))
+  block6="sources: [{file:\"https://prx-test.vmptp.online/sample.m3u8\"}]";
+ else if(strstr(url,"playerData"))block6=br?"{\"servers_dub\":\"mixdrop=abcd1234\"}":"{\"servers_leg\":\"mixdrop=abcd1234\"}";
  else if(strstr(url,"mixdrop.st/e/"))block6="eval(function(p,a,c,k,e,d){}('1.2=\"//cdn.mxcontent.net/sample.mp4\";',10,3,'|MDCore|wurl'.split('|'),0,{}))";
  else return 18;
  len6=(U)strlen(block6);return 0;
@@ -40,6 +59,32 @@ static int load6(const char *url,int mode){
 #include "routes38.h"
 #include "episodes38.h"
 #include "auto38.h"
+#include "hdroute41.h"
+static void testRoutes41(char *movie){
+ snapshotLoad33();list33(1,HD41);assert(entries()==3);
+ mockCard41=movie;
+ assert(!playHD41()&&handoffs41==1);
+ pressed=0x2000;assert(!playHD41()&&handoffs41==1);pressed=0;
+ mockCard41="<h1>No dubbed option</h1>";assert(playHD41()==38&&handoffs41==1);
+ mockCard41=movie;row=2;
+ assert(!hdSeasons41(current(),1)&&sn==1);
+ hdEpisodes41();assert(en==2&&epnum[0]==1&&epnum[1]==2);
+ ee=1;assert(!playHD41()&&handoffs41==2);
+ epnum[1]=3;assert(playHD41()==38&&handoffs41==2);
+ char page[]="<article class=\"movie\"><h2 class=\"entry-title\">Teste BR</h2>"
+             "<img src=\"//image.tmdb.org/t/p/w500/example.jpg\">"
+             "<a href=\"" BOAT41 "/filme/teste-br/\"></a></article>"
+             "<a href=\"" BOAT41 "/filme/page/2/\">";
+ int i=addTitle33(0,"987654111","Teste BR","/example.jpg",0);
+ int j=addTitle33(0,"987654112","Teste BR","/example.jpg",0);
+ assert(i>=0&&j>=0);have32[i]=have32[j]=1;
+ assert(!moreHD41(0,page)&&cardCount41==3&&page41[0]==2);
+ have32[j]=0;assert(linkListing41(page,0)==1&&cardCount41==4);
+ assert(linkListing41(page,0)==1&&cardCount41==4);
+ assert(!strcmp(slugFor41(i),"teste-br")&&!*slugFor41(j));
+ puts("RedeCanais HD: simulated movie and episode handoff, cancellation, missing audio, ambiguity and duplicates passed");
+ network=ss=ee=sn=en=0;
+}
 static void testLanguage(void){
  assert(language38((unsigned char*)"por")==1&&language38((unsigned char*)"eng")==-1);
  assert(track38(0,1)&&!track38(0,2)&&!track38(-1,1)&&track38(1,2));
@@ -55,6 +100,30 @@ static void testLanguage(void){
 }
 int main(void){
  char url[512],code[50];
+ char hd[]="<a href=\"#options-0\"><span class=\"server\">Vidmoly -Legendado</span></a>"
+           "<a href=\"#options-11\"><span class=\"server\">Vidmoly -Dublado </span></a>"
+           "<div id=\"options-0\"><iframe data-src=\"" VID41 "111111111111.html\"></iframe></div>"
+           "<div id=\"options-11\"><iframe data-src=\"" VID41 "abc123abc123.html\"></iframe></div>";
+ testRoutes41(hd);
+ assert(videoPage41(hd,url)&&!strcmp(url,VID41 "abc123abc123.html"));
+ *strstr(hd,"abc123")='@';assert(!videoPage41(hd,url)&&!*url);
+ *strstr(hd,"@bc123")='a';*strstr(hd,"Dublado")='X';assert(!videoPage41(hd,url));
+ assert(vidList41("sources: [{file:\"https://prx-br.vmptp.online/a/master.m3u8?t=1\"}]",url));
+ assert(!vidList41("sources: [{file:\"https://prx-br.vmptp.online/a/first.ts?.m3u8\"}]",url));
+ assert(!vidCdn41("https://prx-a.vmptp.online.example.org/a.m3u8"));
+ assert(!vidCdn41("https://prx-a.vmptp.online/../a.ts"));
+ assert(!vidCdn41("https://prx-a.vmptp.online/a.html"));
+ assert(!vidCdn41("http://prx-a.vmptp.online/a.ts"));
+ assert(vidCdn41("https://prx-a.vmptp.online/a.ts?t=1"));
+ unsigned season,episode;
+ assert(episodeLink41("rauls-1x8/\"","rauls",&season,&episode)&&season==1&&episode==8);
+ assert(!episodeLink41("rauls-remake-1x8/\"","rauls",&season,&episode));
+ assert(!episodeLink41("rauls-1x8/item","rauls",&season,&episode));
+ assert(!episodeLink41("rauls-1x999999/\"","rauls",&season,&episode));
+ char html[]="a-odisseia/\" class=link",unsafe[]="other/../../x/\"";
+ assert(slug41(html,html+strlen(html),url)&&!strcmp(url,"a-odisseia"));
+ assert(!slug41(unsafe,unsafe+strlen(unsafe),url));
+ puts("RedeCanais HD: dubbed slot, host, manifest, slug and episode checks passed");
  assert(minas39("https://mediaserver.almg.gov.br/acervo/299/385/1299385.mp4"));
  assert(!minas39("https://mediaserver.almg.gov.br/acervo/299/385/1299385.mp4.mp4"));
  assert(camMedia39("https://imagem.camara.leg.br/internet/midias/Tv/2007/docs.mp4"));

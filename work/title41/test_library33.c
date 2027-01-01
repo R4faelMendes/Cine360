@@ -51,6 +51,11 @@ static void testMatches36(void){
 }
 int main(void){
  snapshotLoad33();assert(count>10000&&count<=CAP33);testMatches36();
+ list33(1,HD41);assert(entries()==3&&nextCheck33()==-1);
+ assert(digits(ids[current()])==66630157&&!kind[current()]);
+ row++;assert(digits(ids[current()])==1000073812&&!kind[current()]);
+ row++;assert(digits(ids[current()])==66630038&&kind[current()]);
+ bind41(current(),"other");assert(cardCount41==3);
  list33(0,3);assert((U)entries()==length33[0]&&sizes33[0]+sizes33[1]==count);
  printf("%u total, %u movies, %u series\n",count,sizes33[0],sizes33[1]);
  static unsigned char seen[CAP33];

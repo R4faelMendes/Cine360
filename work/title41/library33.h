@@ -49,6 +49,7 @@ static int confirm36(U key,U season){
  }
  return 0;
 }
+#include "hdindex41.h"
 static void snapshotLoad33(void){
  if(count)return;
  for(unsigned j=0;j<sizeof start32/sizeof start32[0];j++){
@@ -102,6 +103,7 @@ static void snapshotLoad33(void){
    slot=(slot+1)&65535u;
   }
  }
+ seedHD41();
 }
 // PT-BR folding for the controller keyboard. Ignore punctuation and accents.
 static void fold33(char *dst,const char *s){
@@ -116,7 +118,7 @@ static void fold33(char *dst,const char *s){
  *dst=0;
 }
 // Keep verified BR sources first. Also include listings explicitly tagged as dubbed.
-static int shown38(U i){return doc39[i]||visible32(i)||(section30<=3&&lookup38[i]&&lookup38[i]->pob);}
+static int shown38(U i){return slot41[i]||doc39[i]||visible32(i)||(section30<=3&&lookup38[i]&&lookup38[i]->pob);}
 static void include33(U t,U i){
  if(length33[t]>=CAP33)return;
  members33[t][length33[t]++]=i;
@@ -154,6 +156,9 @@ static void list33(int sec,int order){
    }
    include33(0,i);
   }
+ }else if(order==HD41){
+  for(U j=0;j<cardCount41;j++)include33(0,cards41[j].item);
+  unchecked33[0]=0;
  }else if(order==NEW40){
   for(U i=0;i<count;i++)if(fresh40[i])include33(0,i);
  }else if(order==DOCS39){
@@ -179,6 +184,7 @@ static int remaining33(void){
 // reaching the end of a list always takes precedence.
 static U idleBudget37=60,turn37;
 static int nextCheck33(void){
+ if(sort31==HD41)return -1;
  // Verify enough upstream results to keep an extra screen ready. Avoid
  // issuing thousands of item/season requests just to draw one screen.
  for(int pass=0;pass<=(home30?1:0);pass++){
