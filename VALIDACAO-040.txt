@@ -1,0 +1,78 @@
+Cine360 0.40 para Xbox 360 RGH
+
+Reprodução
+
+A 0.39 precisava receber até 2 MiB no primeiro pedido de MP4. A 0.40
+pede 1 MiB e continua com blocos de até 2 MiB em segundo plano. No teste
+inicial da mudança, um salto de poucos bytes fez o leitor perder um bloco
+antecipado e esperar 447 ms. Agora o leitor confere se o próximo bloco
+cobre a posição pedida, mesmo quando a amostra não começa no primeiro byte.
+
+Ao abrir a ficha, o app pode adiantar a consulta ao Upbolt para o episódio
+selecionado. O endereço expira localmente em 20 segundos. Os testes em PC
+cobriram expiração, troca de título e rejeição de endereço fora do provedor.
+O preparo foi utilizado com sucesso em uma consulta de teste no Xenia.
+
+No Xenia com Direct3D 12 e executáveis separados de diagnóstico
+
+- MP4 sintético de 12 s, 854 x 480 a 24 quadros/s, com atraso de 445 ms
+  por leitura da thread de rede. Houve 288 quadros exibidos, duas leituras
+  antecipadas aproveitadas, zero leituras bloqueantes após abrir e zero
+  pausas. A prévia apareceu em 309 ms. O contador do primeiro quadro
+  registrou 311, equivalente a cerca de 310 ms. A 0.39 registrou 379.
+  O primeiro bloco já estava em memória nos dois testes. Esses tempos
+  não incluem a consulta ao provedor nem o primeiro download.
+- Amostra separada de H.264 e AAC em 1920 x 1080 a 30 quadros/s. Foram
+  exibidos 360 de 360 quadros, zero pausas e zero erros de áudio. O Xenia
+  apresentou uma superfície de 1280 x 720. A saída HDMI não foi testada.
+- O teste de vídeo da Apple por HLS respondeu HTTP 200. Dois saltos sem
+  espera por dados e zero recargas de buffer na execução medida.
+- O círculo atualizou 11 vezes durante 420 ms de abertura simulada e
+  22 vezes durante duas interrupções artificiais. O player retomou o
+  vídeo após as duas. A pausa manual não ativa o círculo de espera.
+
+Navegação e armazenamento
+
+- O executável de distribuição abriu o índice em 42 ms e exibiu 16 capas
+  do cache em 1.332 ms. A busca de teste levou 17 ms no diagnóstico.
+- O teste da lista salvou seis fichas, recarregou seis, removeu uma e
+  exibiu cinco. O X da ficha adicionou e removeu o título. A recuperação
+  do histórico também passou. No Xenia, o armazenamento foi o cache.
+- No PC foram testados o limite de 2.048 itens, o isolamento entre dois
+  armazenamentos, a recuperação de gravação incompleta, a zona morta
+  do analógico e a navegação por 28.626 fichas simuladas. As fichas
+  simuladas só existem nos testes de capacidade do PC.
+
+Catálogo e limites das fontes
+
+O índice inicial contém 7.160 filmes e documentários e 2.415 séries.
+Das 33 adições, 23 tinham Upbolt no campo BR. A TV Câmara forneceu sete
+documentários e três séries com 25 episódios no total. Cada série ocupa
+uma ficha. O Xenia carregou as 16 capas da tela Novidades. Um filme e
+uma série novos apresentaram 504 e 301 segmentos, respectivamente. A
+consulta HEAD do primeiro segmento de cada um retornou HTTP 200.
+As indicações de idioma vêm das fontes. Não houve audição
+manual de cada obra ou conferência de todos os episódios.
+
+O objetivo de 28.626 títulos com fonte em português não foi alcançado.
+A listagem do SuperFlix consultada no Windows trouxe 25.493 IDs de filmes
+e 6.988 de séries após deduplicação por tipo. O Universe Filmes usa esse
+player. A página de teste no Xenia pediu verificação pelo navegador e não
+ofereceu MP4 ou HLS direto. O RedeCanais respondeu HTTP 403 no Windows.
+No Xenia, a lista e a ficha abriram. As duas páginas incorporadas testadas
+retornaram 404 e 403. Esses IDs não foram somados ao catálogo.
+
+O PobreFlix oscilou. Na primeira rodada o servidor indicou suporte a
+intervalos para um filme e um episódio. Na segunda, respondeu 403.
+Títulos dependentes dele podem não abrir. As consultas de referência do
+Upbolt retornaram playlists de 871 e 363 segmentos. Esses testes consultam
+metadados e cabeçalhos. Não equivalem a assistir às obras completas.
+
+Compilação Release para PowerPC com Zig, xex-link e verificação de imports.
+Preflight sem avisos. Sem conexão a um RGH físico nesta sessão. Ainda
+faltam verificar analógico físico, HDMI, áudio audível, persistência no
+HD e reprodução prolongada na rede do console. Em caso de falha, volte
+com B e guarde Cine360-040.txt antes de reabrir o aplicativo.
+
+SHA-256 do default.xex de distribuição
+E36EA9DD580ED0CC945014A37019E6852B17ABFF8315F254ED26A5148BCF7959

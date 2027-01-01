@@ -1,24 +1,31 @@
-# Cine360 0.39 para Xbox 360 RGH
+# Cine360 0.40 para Xbox 360 RGH
 
 Filmes e séries online em português. O Xbox consulta as fontes automaticamente, sem depender de um PC durante a reprodução.
 
 ## Instalação
 
-1. Extraia a pasta Cine360-039 no HD ou pendrive. Mantenha a versão anterior em outra pasta.
+1. Extraia a pasta Cine360-040 no HD ou pendrive. Mantenha a versão anterior em outra pasta.
 2. Confira data, hora e conexão do Xbox. Se a TV aceitar, configure 1080p a 60 Hz no console.
 3. Abra default.xex pelo Aurora. Use A para ver os detalhes e A de novo para assistir.
 
+## Novidades e lista pessoal
+
+- Pressione **Y duas vezes** no catálogo para ver as 33 fichas adicionadas na versão 0.40. Cada série ocupa uma ficha.
+- Use o analógico esquerdo ou o direcional. **X na ficha** salva ou remove o título. No catálogo, pressione o analógico esquerdo (LS) para fazer o mesmo sem abrir a ficha. Um marcador verde identifica os títulos salvos.
+- **Pressione o analógico direito (RS)** para abrir ou fechar Minha lista. A aba também está disponível com LB e RB. A lista continua salva depois de assistir.
+- O arquivo Cine360-later.bin guarda até 2.048 identificadores no HD deste Xbox. Sem acesso ao HD, o app usa o cache do console. Limpar o cache pode apagar essa cópia. Sem gravação, a lista vale só nesta sessão. O formato do histórico anterior continua igual.
+
 ## Catálogo em português
 
-A versão 0.39 abre com **7.144 filmes e 2.398 séries** com indicação de áudio em português. Cada série conta uma vez. A disponibilidade pode mudar e varia por episódio. O total é de fichas com indicação de idioma. Um link pode expirar, ficar indisponível ou conter áudio incorreto.
+A versão 0.40 abre com **7.160 filmes e documentários e 2.415 séries** com indicação de áudio em português. Cada série conta uma vez. A disponibilidade pode mudar e varia por episódio. O total é de fichas com indicação de idioma. Um link pode expirar, ficar indisponível ou conter áudio incorreto.
 
 A página inicial prioriza os títulos em que o MegaFlix indicou uma opção BR do Upbolt. O catálogo inclui as fichas identificadas como dubladas ou nacionais pelo PobreFlix. A busca aceita nomes alternativos quando os registros foram associados. As categorias dependem do MegaFlix. START verifica lançamentos e permite novas consultas.
 
 ## Documentários BR
 
-No catálogo, aperte **Y** e depois **X** para acessar 90 produções e episódios brasileiros. A busca também encontra esses títulos. A ficha dá crédito à emissora. O Xbox acessa o vídeo completo diretamente no servidor de origem. O pacote inclui apenas os dados do catálogo e o player.
+No catálogo, aperte **Y** e depois **X** para acessar 100 fichas de produções brasileiras. A busca também encontra esses títulos. A ficha dá crédito à emissora. O Xbox acessa o vídeo completo diretamente no servidor de origem. O pacote inclui apenas os dados do catálogo e o player.
 
-- **TV Câmara, Câmara dos Deputados**. São 88 entradas do [acervo de documentários](https://www.camara.leg.br/tv/todas-edicoes?id=136). Respeite os [termos da emissora](https://www.camara.leg.br/tv/termos-de-uso/), incluindo o uso não comercial, a atribuição e a integridade das obras.
+- **TV Câmara, Câmara dos Deputados**. São 98 entradas da [TV Câmara](https://www.camara.leg.br/tv/programas), incluindo três séries com 25 episódios e o [acervo de documentários](https://www.camara.leg.br/tv/todas-edicoes?id=136). Respeite os [termos da emissora](https://www.camara.leg.br/tv/termos-de-uso/), incluindo o uso não comercial, a atribuição e a integridade das obras.
 - **TV Assembleia, Assembleia Legislativa de Minas Gerais**. [Memórias Rompidas](https://www.almg.gov.br/comunicacao/tv-assembleia/videos/video/?id=1299385) e [5 NOV 15](https://www.almg.gov.br/comunicacao/tv-assembleia/videos/video/?id=2472016).
 
 Os programas foram selecionados pela origem brasileira e pelas fichas em português. O idioma nem sempre consta da faixa de áudio. A seleção não comprova a fala de todos os participantes.
@@ -45,13 +52,19 @@ O histórico é compartilhado pelos perfis do mesmo videogame. O app tenta usar 
 
 | Tela | Botões |
 | --- | --- |
-| Catálogo | Setas movem o foco. A abre detalhes. BACK alterna o histórico. LB e RB mudam de aba. LT e RT saltam dez títulos. START atualiza os lançamentos. |
-| Pesquisa | X abre o teclado. Setas e A digitam. X apaga, Y insere espaço e START pesquisa. |
-| Categorias | Y abre os gêneros. LB e RB alternam entre filmes e séries. A confirma. X abre Documentários BR. |
-| Detalhes | A reproduz, retoma ou tenta de novo. Y reinicia se houver progresso salvo. |
+| Catálogo | O analógico esquerdo e as setas movem o foco. A abre detalhes. BACK alterna o histórico. LB e RB mudam de aba. LT e RT saltam dez títulos. START atualiza os lançamentos. |
+| Pesquisa | X abre o teclado. Mova o foco e use A para digitar. X apaga, Y insere espaço e START pesquisa. |
+| Categorias | Y abre os gêneros. LB e RB alternam entre filmes e séries. A confirma. X abre Documentários BR. Y abre Novidades. |
+| Detalhes | A reproduz, retoma ou tenta de novo. X salva ou remove da lista. Y reinicia se houver progresso salvo. |
 | Séries | LB e RB ou cima e baixo trocam a temporada. Esquerda e direita trocam o episódio. LT e RT saltam cinco episódios. A reproduz o episódio destacado. |
 | Reprodução | A pausa ou continua. Cima e baixo mostram a barra. Esquerda e direita ou LB e RB saltam cerca de dez segundos, conforme o segmento ou quadro-chave disponível. |
 | Voltar | B fecha o painel, interrompe a reprodução ou volta uma tela. START + BACK no menu encerra o app. |
+
+## Carregamento
+
+O círculo aparece na abertura do vídeo. Se faltar imagem por pelo menos 135 ms, ele volta sobre o último quadro. A pausa manual continua usando a barra do player. A prévia do primeiro quadro pode aparecer antes de o áudio começar.
+
+Ao abrir a ficha, o Xbox pode preparar a página do Upbolt indicada em português. O endereço fica somente na memória por até 20 segundos, vinculado à opção selecionada. A reprodução valida o endereço e pode consultá-lo novamente se falhar antes do primeiro quadro.
 
 ## Imagem e som
 
@@ -59,7 +72,7 @@ A interface preserva a saída de vídeo do Xbox. Na reprodução HLS, a primeira
 
 A saída de 60 Hz respeita a cadência do vídeo. Um filme de 24 quadros por segundo continua com 24 imagens originais. O player usa FFmpeg para H.264 e converte AAC em estéreo de 48 kHz. O HLS precisa ser sob demanda, com segmentos MPEG-TS independentes e sem criptografia. O MP4 precisa de leitura por intervalos no servidor e tem limite de 2.147.483.647 bytes.
 
-Em MP4, o player tenta buscar o próximo bloco de até 2 MiB enquanto decodifica o atual. Guarda também o anterior para leituras próximas de áudio e vídeo. Em saltos longos ou quando a rede atrasa, ainda pode haver espera.
+Em MP4, o player pede até 1 MiB na abertura. Depois tenta buscar o próximo bloco de até 2 MiB enquanto decodifica o atual. Guarda também o anterior para leituras próximas de áudio e vídeo. Em saltos longos ou quando a rede atrasa, ainda pode haver espera.
 
 Em HLS, o player tenta adiantar quatro segmentos, ou cinco se forem curtos. Mantém até seis trechos comprimidos na memória, com limite de 24 MiB nesse cache, além dos buffers de rede. Após um salto, mostra uma prévia assim que houver imagem. Para retomar o movimento e o áudio, prepara até oito quadros. A duração do salto segue os limites dos segmentos. Saltos para trechos ainda sem dados precisam da rede. Se a retomada HLS falhar antes do primeiro quadro, o player pode ler o início do vídeo para inicializar o decodificador e tentar de novo.
 
@@ -67,8 +80,9 @@ Em HLS, o player tenta adiantar quatro segmentos, ou cinco se forem curtos. Mant
 
 Se o armazenamento permitir, Cine360-art35.bin guarda até 15,7 MiB de cartazes e Cine360-br38.bin reserva até 512 KiB para disponibilidade de até 32.768 títulos. Registros positivos duram três dias. Resultados negativos de filmes duram um dia. Os arquivos ficam na pasta do jogo ou no cache do console. Podem ser apagados com o aplicativo fechado. Nenhum deles guarda filmes, credenciais ou URLs de reprodução.
 
-Se houver travamentos, volte com B. Copie Cine360-039.txt da pasta do XEX ou do cache antes de reabrir o aplicativo. Anote título, episódio e minuto. Em caso de tela preta, segure LB ao iniciar para testar a área original de vídeo do sistema sem sobreposição do Guia.
+Se houver travamentos, volte com B. Copie Cine360-040.txt da pasta do XEX ou do cache antes de reabrir o aplicativo. Anote título, episódio e minuto. Em caso de tela preta, segure LB ao iniciar para testar a área original de vídeo do sistema sem sobreposição do Guia.
 
+- First preview ms registra a primeira imagem. First video frame ms registra o início do movimento. Loading updates conta atualizações do círculo. Prepared BR source indica uso da página antecipada.
 - Video width e Video height mostram a última resolução decodificada. HLS changes conta as trocas de qualidade.
 - MP4 prefetch hits conta blocos adiantados. MP4 blocking reads conta leituras síncronas após abrir o arquivo. MP4 read wait ms soma as esperas nas trocas de bloco. MP4 prefetch errors conta tentativas antecipadas rejeitadas.
 - Auto route mostra a tentativa de reprodução. Os códigos 0, 1 e 2 identificam Upbolt, MixDrop e NetMirror. Route result 38 indica idioma incompatível ou sem identificação suficiente.
@@ -80,6 +94,6 @@ Se houver travamentos, volte com B. Copie Cine360-039.txt da pasta do XEX ou do 
 - History storage indica HD interno (1), cache do Xbox (2) ou memória temporária (0). History saved igual a 1 confirma a escrita após a reprodução.
 - Audio decoded channels, Audio decoded Hz e Audio errors mostram canais, frequência e falhas detectadas. Amostras decodificadas não comprovam som audível.
 
-Para capturar o menu, crie captura.txt ao lado do XEX. Cine360-039.bmp guarda a tela interna. O app consulta DNS público do Google via HTTPS se o resolvedor do Xbox falhar. As capas vêm de image.tmdb.org. Projeto independente, sem endosso do TMDB.
+Para capturar o menu, crie captura.txt ao lado do XEX. Cine360-040.bmp guarda a tela interna. O app consulta DNS público do Google via HTTPS se o resolvedor do Xbox falhar. As capas vêm de image.tmdb.org. Projeto independente, sem endosso do TMDB.
 
-Consulte [os testes da 0.39](VALIDACAO-039.txt) e [as instruções para compilar](Leia-me.txt).
+Consulte [os testes da 0.40](VALIDACAO-040.txt) e [as instruções para compilar](Leia-me.txt).
