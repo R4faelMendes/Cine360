@@ -1,12 +1,20 @@
-# Cine360 0.41 para Xbox 360 RGH
+# Cine360 0.42 para Xbox 360 RGH
 
 Filmes e séries online em português. O Xbox consulta as fontes automaticamente, sem depender de um PC durante a reprodução.
 
 ## Instalação
 
-1. Extraia a pasta Cine360-041 no HD ou pendrive. Mantenha a versão anterior em outra pasta.
+1. Extraia a pasta Cine360-042 no HD ou pendrive. Mantenha a versão anterior em outra pasta.
 2. Confira data, hora e conexão do Xbox. Se a TV aceitar, configure 1080p a 60 Hz no console.
 3. Abra default.xex pelo Aurora. Use A para ver os detalhes e A de novo para assistir.
+
+## Logo e capa do Aurora
+
+O cabeçalho já inclui a nova marca. Para atualizar a sua instalação, guarde uma cópia do executável antigo e substitua apenas o arquivo default.xex. Mantenha os arquivos .bin na pasta do Cine360.
+
+A [pasta de arte](arte/) inclui a capa, o ícone e o banner para o Aurora. Siga as [instruções de instalação](arte/Instalar-Aurora.txt) para copiar os dois arquivos .asset para a entrada correta da biblioteca.
+
+![Arte do Cine360](arte/PNG/Capa.png)
 
 ## RedeCanais HD
 
@@ -27,7 +35,7 @@ A seção começa com **Vingadores — Doutor Destino**, **A Odisseia** e **Raul
 
 ## Catálogo em português
 
-A versão 0.41 abre com **7.160 filmes e documentários e 2.415 séries** com indicação de áudio em português. Cada série conta uma vez. A disponibilidade pode mudar e varia por episódio. O total é de fichas com indicação de idioma. Um link pode expirar, ficar indisponível ou conter áudio incorreto.
+A versão 0.42 abre com **7.160 filmes e documentários e 2.415 séries** com indicação de áudio em português. Cada série conta uma vez. A disponibilidade pode mudar e varia por episódio. O total é de fichas com indicação de idioma. Um link pode expirar, ficar indisponível ou conter áudio incorreto.
 
 A página inicial prioriza os títulos em que o MegaFlix indicou uma opção BR do Upbolt. O catálogo inclui as fichas identificadas como dubladas ou nacionais pelo PobreFlix. A busca aceita nomes alternativos quando os registros foram associados. As categorias dependem do MegaFlix. START verifica lançamentos e permite novas consultas.
 
@@ -92,7 +100,7 @@ Em HLS, o player tenta adiantar quatro segmentos, ou cinco se forem curtos. Mant
 
 Se o armazenamento permitir, Cine360-art35.bin guarda até 15,7 MiB de cartazes e Cine360-br38.bin reserva até 512 KiB para disponibilidade de até 32.768 títulos. Registros positivos duram três dias. Resultados negativos de filmes duram um dia. Os arquivos ficam na pasta do jogo ou no cache do console. Podem ser apagados com o aplicativo fechado. Nenhum deles guarda filmes, credenciais ou URLs de reprodução.
 
-Se houver travamentos, volte com B. Copie Cine360-041.txt da pasta do XEX ou do cache antes de reabrir o aplicativo. Anote título, episódio e minuto. Em caso de tela preta, segure LB ao iniciar para testar a área original de vídeo do sistema sem sobreposição do Guia.
+Se houver travamentos, volte com B. Copie Cine360-042.txt da pasta do XEX ou do cache antes de reabrir o aplicativo. Anote título, episódio e minuto. Em caso de tela preta, segure LB ao iniciar para testar a área original de vídeo do sistema sem sobreposição do Guia.
 
 - First preview ms registra a primeira imagem. First video frame ms registra o início do movimento. Loading updates conta atualizações do círculo. Prepared BR source indica uso da página antecipada.
 - Video width e Video height mostram a última resolução decodificada. HLS changes conta as trocas de qualidade.
@@ -107,6 +115,6 @@ Se houver travamentos, volte com B. Copie Cine360-041.txt da pasta do XEX ou do 
 - History storage indica HD interno (1), cache do Xbox (2) ou memória temporária (0). History saved igual a 1 confirma a escrita após a reprodução.
 - Audio decoded channels, Audio decoded Hz e Audio errors mostram canais, frequência e falhas detectadas. Amostras decodificadas não comprovam som audível.
 
-Para capturar o menu, crie captura.txt ao lado do XEX. Cine360-041.bmp guarda a tela interna. O app consulta DNS público do Google via HTTPS se o resolvedor do Xbox falhar. As capas vêm de image.tmdb.org. Projeto independente, sem endosso do TMDB.
+Para capturar o menu, crie captura.txt ao lado do XEX. Cine360-042.bmp guarda a tela interna. O app consulta DNS público do Google via HTTPS se o resolvedor do Xbox falhar. As capas vêm de image.tmdb.org. Projeto independente, sem endosso do TMDB.
 
-Consulte [os testes da 0.41](VALIDACAO-041.txt) e [as instruções para compilar](Leia-me.txt).
+Consulte [os testes da 0.42](VALIDACAO-042.txt) e [as instruções para compilar](Leia-me.txt).

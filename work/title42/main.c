@@ -12,7 +12,7 @@ static void repeat31(void);
 #include "remote.h"
 #include "hls.h"
 #include "ui.h"
-#define LOG28 "Cine360-041.txt"
+#define LOG28 "Cine360-042.txt"
 #include "log28.h"
 #include "scan28.h"
 #include "load40.h"
@@ -39,11 +39,11 @@ static int graphical6(void){
 }
 void _start(void *ctx){
  (void)ctx;
- log6("00 Cine360 0.41 build 041 inicio\r\n");
+ log6("00 Cine360 0.42 build 042 inicio\r\n");
  char session[80];add(num(add(session,"00 Sessao "), (U)(now()/1000)),"\r\n");log6(session);
  buzz26();
  U held=keys();direct28=(held&0x100)!=0;
- log6("01 Cine360 0.41 diagnostico\r\n");
+ log6("01 Cine360 0.42 diagnostico\r\n");
  int r=graphical6();
  if(r){char line[64];add(num(add(line,"26 Erro de video "),r),"\r\n");log6(line);}
  log6("90 Saida do aplicativo\r\n");

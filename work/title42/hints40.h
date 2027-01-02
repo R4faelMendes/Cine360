@@ -55,9 +55,22 @@ static void mark40(int x,int y){
   box30(x+11+j,y+17+j,6-j,1,0,LIME);
  }
 }
+#include "brand42.h"
+// The header is always composited on the 1920 x 1080 menu surface.
+// Alpha bytes keep the edges smooth without a file read or an RGBA texture.
+static void drawBrand42(void){
+ for(U y=0;y<sizeof brand42/sizeof brand42[0];y++){
+  U *dst=full30[47+y]+96;
+  for(U x=0;x<sizeof brand42[0];x++){
+   U a=brand42[y][x];
+   if(!a)continue;
+   U ink=(x<49||x>=151)?LIME:0xf5fbf6;
+   dst[x]=a==255?ink:mix30(dst[x],ink,a);
+  }
+ }
+}
 static void header40(void){
- box30(64,33,31,31,8,LIME);txt30(72,36,19,0x09210f,"C",22);
- txt30(104,35,19,WHITE,"CINE360",128);
+ drawBrand42();
  if(detail){
   txt30(1027,39,14,SOFT,"X B O X   3 6 0",181);return;
  }

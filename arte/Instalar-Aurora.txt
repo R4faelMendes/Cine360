@@ -1,0 +1,18 @@
+Cine360 0.42 para Xbox 360 RGH
+
+O logo do cabeçalho já vem no default.xex. Para atualizar, guarde uma cópia do XEX anterior e substitua somente o default.xex na pasta do Cine360. Preserve os arquivos .bin do histórico e da lista.
+
+Capa, ícone e banner do Aurora
+
+1. Se for a primeira instalação, copie a pasta Cine360-042 para um caminho que o Aurora examina. Faça a varredura e confirme que o Cine360 aparece na biblioteca.
+2. Na pasta do Aurora, abra Data/GameData. Localize a pasta que começa por 434E5001_ e pertence ao Cine360 instalado. Os dígitos depois do sublinhado variam. Se houver mais de uma pasta com esse início, confirme a entrada pelo caminho do aplicativo no Aurora Asset Editor antes de copiar.
+3. Guarde uma cópia dos arquivos GC434E5001.asset e GL434E5001.asset que já existirem nessa pasta. Copie para ela os dois arquivos da pasta Aurora deste pacote, mantendo os nomes originais.
+4. Reinicie o Aurora para recarregar a arte. Para desfazer, restaure os arquivos guardados. Se a entrada ainda não existia, remova apenas os dois arquivos que copiou.
+
+GC434E5001.asset contém a capa completa de 900 × 600.
+GL434E5001.asset contém o ícone de 64 × 64 e o banner de 420 × 95.
+
+Para importar manualmente no Aurora Asset Editor, use Capa.png, Icone.png e Banner.png do pacote de arte. Frente.png é uma prévia vertical. O editor usa a capa completa, com verso e lombada.
+
+Projeto do editor
+https://github.com/XboxUnity/AuroraAssetEditor

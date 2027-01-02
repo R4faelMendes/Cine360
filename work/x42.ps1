@@ -4,40 +4,40 @@ $extra=@()
 $out='default.xex'
 if($CheckHD){
  $ccFlags=@('-DCINE_HD_CHECK')
- New-Item work/bench41 -ItemType Directory -Force |Out-Null
- $out='../bench41/default.xex'
+ New-Item work/bench42 -ItemType Directory -Force |Out-Null
+ $out='../bench42/default.xex'
  $ff=if(Test-Path work/package/ffmpeg.exe){'./work/package/ffmpeg.exe'}else{'ffmpeg'}
  foreach($h in 1080,720,'Wide','Crop'){
   $size=if($h -eq 1080){'1920x1080:rate=24'}elseif($h -eq 'Wide'){'1728x720:rate=24'}elseif($h -eq 'Crop'){'854x480:rate=30'}else{'1280x720:rate=60'}
-  & $ff -loglevel error -y -f lavfi -i "testsrc2=size=$size" -t 4 -c:v libx264 -threads 3 -preset veryfast -b:v 2600k -pix_fmt yuv420p -an -f mpegts "work/bench41/test$h.ts"
+  & $ff -loglevel error -y -f lavfi -i "testsrc2=size=$size" -t 4 -c:v libx264 -threads 3 -preset veryfast -b:v 2600k -pix_fmt yuv420p -an -f mpegts "work/bench42/test$h.ts"
   if($LASTEXITCODE){throw 'fixture'}
  }
- & $ff -loglevel error -y -f lavfi -i testsrc2=size=1920x1080:rate=30 -f lavfi -i "sine=frequency=440:sample_rate=24000,pan=5.1|FC=c0" -t 4 -c:v libx264 -threads 3 -preset veryfast -b:v 2600k -pix_fmt yuv420p -c:a aac -b:a 128k -f mpegts work/bench41/av.ts
+ & $ff -loglevel error -y -f lavfi -i testsrc2=size=1920x1080:rate=30 -f lavfi -i "sine=frequency=440:sample_rate=24000,pan=5.1|FC=c0" -t 4 -c:v libx264 -threads 3 -preset veryfast -b:v 2600k -pix_fmt yuv420p -c:a aac -b:a 128k -f mpegts work/bench42/av.ts
  if($LASTEXITCODE){throw 'audio fixture'}
- & $ff -loglevel error -y -f lavfi -i testsrc2=size=854x480:rate=24 -f lavfi -i "sine=frequency=440:sample_rate=48000" -t 12 -c:v libx264 -threads 3 -preset veryfast -b:v 3200k -pix_fmt yuv420p -c:a aac -metadata:s:a:0 language=por -movflags +faststart work/bench41/diagnostic.mp4
+ & $ff -loglevel error -y -f lavfi -i testsrc2=size=854x480:rate=24 -f lavfi -i "sine=frequency=440:sample_rate=48000" -t 12 -c:v libx264 -threads 3 -preset veryfast -b:v 3200k -pix_fmt yuv420p -c:a aac -metadata:s:a:0 language=por -movflags +faststart work/bench42/diagnostic.mp4
  if($LASTEXITCODE){throw 'MP4 fixture'}
  $extra=@('fixtures34.o')
 }elseif($CheckStream){
  $ccFlags=@('-DCINE_STREAM_CHECK')
- New-Item work/stream41 -ItemType Directory -Force|Out-Null
- $out='../stream41/default.xex'
+ New-Item work/stream42 -ItemType Directory -Force|Out-Null
+ $out='../stream42/default.xex'
 }elseif($CheckNew){
  $ccFlags=@('-DCINE_API_CHECK','-DCINE_NEW_CHECK')
- New-Item work/new41/cache -ItemType Directory -Force|Out-Null
- $out='../new41/default.xex'
+ New-Item work/new42/cache -ItemType Directory -Force|Out-Null
+ $out='../new42/default.xex'
 }elseif($CheckWeb){
  $ccFlags=@('-DCINE_API_CHECK','-DCINE_WEB_CHECK')
- New-Item work/webcheck41/cache -ItemType Directory -Force|Out-Null
- $out='../webcheck41/default.xex'
+ New-Item work/webcheck42/cache -ItemType Directory -Force|Out-Null
+ $out='../webcheck42/default.xex'
 }elseif($CheckApi){
  $ccFlags=@('-DCINE_API_CHECK')
- New-Item work/api41 -ItemType Directory -Force|Out-Null
- $out='../api41/default.xex'
+ New-Item work/api42 -ItemType Directory -Force|Out-Null
+ $out='../api42/default.xex'
 }
 $z=(Get-ChildItem work/node_modules -Filter zig.exe -Recurse).FullName
 $xl=(Resolve-Path work/forge/target/debug/xex-link.exe).Path
 $gcc=(Resolve-Path work/usr/local/xenon/lib/gcc/xenon/16.2.0/32/libgcc.a).Path
-Push-Location work/title41
+Push-Location work/title42
 try{
 if($CheckHD){
  & $z cc -target powerpc-linux-musl -c fixtures34.S -o fixtures34.o

@@ -1,0 +1,11 @@
+[package]
+name = "cine360-art"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+aurora-asset = { git = "https://github.com/XboxUnity/AuroraAssetEditor.git", rev = "3e7dc1e0de5878b5b755980cdf7d367759024ac9" }
+
+[[bin]]
+name = "art"
+path = "art.rs"

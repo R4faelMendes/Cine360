@@ -1,0 +1,9 @@
+{
+  "scripts": {
+    "build": "node cover.cjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1"
+  },
+  "private": true
+}

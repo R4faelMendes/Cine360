@@ -1,0 +1,13 @@
+Cine360 0.42 para Xbox 360 RGH
+default.xex de distribuição, 6.049.792 bytes
+SHA-256 4B91BE02EE43C8848BC85D690879F64EE9A17105EA392B305B21DF15538A94BE
+
+O cabeçalho usa uma máscara de 236 × 52 com 12.272 bytes incorporados no XEX. A posição é fixa na superfície de 1920 × 1080. A composição usa o formato de cor do Cine360 e não precisa de rede, alocação dinâmica nem leitura de arquivos para o logo.
+
+A versão de distribuição foi compilada do zero com Zig para PowerPC em -O2, -Wall, -Wextra e -Werror. O verificador confirmou as importações do Xbox e o preflight da skill xbox360-homebrew terminou sem avisos. O campo Execution ID do XEX contém o Title ID 434E5001.
+
+O Xenia com Direct3D 12 abriu o catálogo com 7.160 filmes e documentários e 2.415 séries. A captura após 16 cartazes mostrou o logo completo no cabeçalho e espaço livre antes de Início. Os testes locais de interface, armazenamento, áudio, vídeo, seleção de fontes e rede simulada passaram. O teste HLS passou nos nove cenários simulados. Esta versão mantém o player da 0.41.
+
+O conversor usou a biblioteca aurora-asset do XboxUnity/AuroraAssetEditor na revisão 3e7dc1e0de5878b5b755980cdf7d367759024ac9. Cada arquivo foi reaberto e decodificado para conferir o tipo de entrada e as dimensões. A capa de 900 × 600 em DXT5 apresentou erro absoluto médio de 1,517 em 255 por canal. O ícone de 64 × 64 e o banner de 420 × 95 foram recuperados sem diferença de pixels.
+
+A instalação em um Xbox 360 físico e a exibição no Aurora não foram verificadas. O teste no Xenia cobriu o menu. Não houve novo teste de reprodução online nesta versão.
